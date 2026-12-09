@@ -67,8 +67,8 @@ def run_m1(uid, u, plan, data, y_log, d12, fit_idx, test_idx, d_m):
                 order=(plan["order"][0], 0, plan["order"][1]), trend="c").fit(disp=False)
     Xt = comp.loc[test_idx].values.reshape(-1, 1)
     point_d = np.asarray(m.get_forecast(len(test_idx), exog=Xt).predicted_mean)
-    np.random.seed(SEED)
-    sims = m.simulate(nsimulations=len(test_idx), repetitions=N_SIM_M1, anchor="end", exog=Xt)
+    sims = m.simulate(nsimulations=len(test_idx), repetitions=N_SIM_M1, anchor="end", exog=Xt,
+                      rng=np.random.default_rng(SEED))  # statsmodels 0.15는 np.random.seed를 무시함
     sims = np.asarray(sims).reshape(len(test_idx), -1).T
     info = dict(controls=",".join(cols), order=str(plan["order"]), beta=round(float(m.params[1]), 4),
                 n_fit=len(fit_idx), aic=round(m.aic, 1))
