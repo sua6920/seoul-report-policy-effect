@@ -27,12 +27,12 @@ CHANGELOG.md     수정 이력 (사용자 요청 → 반영 내용)
 | 단계 | 산출물 | 결정 사항 | 상태 |
 |---|---|---|---|
 | S1 | 정책 레지스트리, 레짐 표, 분야 대응, 단위별 분할 | 정책 목록·날짜 확정 | 완료 → [docs/steps/S1.md](docs/steps/S1.md) |
-| S2 | 대조군 후보 진단(계절·추세·노이즈, 사전백색화 상관), 세트 제안 | 대조군 구성 | 완료(검토 대기) → [docs/steps/S2.md](docs/steps/S2.md) |
-| S3 | 사전 검증 (M0 SARIMA, M1 대조군 회귀+ARMA, M2 합성통제) | 채택 모델·기준값 | 대기 |
+| S2 | 대조군 후보 진단(계절·추세·노이즈, 사전백색화 상관), 세트 제안 | 대조군 구성 | 완료 → [docs/steps/S2.md](docs/steps/S2.md) |
+| S3 | 사전 검증 (M0, M1-A/B, M2) | 채택 모델·기준값 | 완료(검토 대기) → [docs/steps/S3.md](docs/steps/S3.md) |
 | S4 | P4(2020-11-17 신고 간소화) 효과 추정 | 해석 | 대기 |
 | S5 | 시간·공간 placebo, 민감도 | 효과 주장 여부 | 대기 |
 | S6 | P1~P3, P5, P6 확장 | 범위 | 대기 |
 
 설계 상세: [docs/design.md](docs/design.md)
 
-실행: `pip install -r requirements.txt` 후 `python src/build_s1.py`, `python src/build_s2.py`
+실행: `pip install -r requirements.txt` 후 `python src/build_s1.py`, `python src/build_s2.py`, `python src/build_s3.py`
