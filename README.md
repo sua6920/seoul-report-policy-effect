@@ -20,6 +20,7 @@ src/             분석 코드
 notebooks/       단계별 노트북
 results/         산출 표·그림
 CHANGELOG.md     수정 이력 (사용자 요청 → 반영 내용)
+docs/followups/  후속 검토 제안
 ```
 
 ## 단계

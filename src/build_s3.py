@@ -1,7 +1,8 @@
 """S3: 사전 검증 — 단위별 M0 / M1-A / M1-B / M2를 train으로 적합하고 val 12개월을 예측.
 
 정책 이후(test) 구간은 읽지 않는다 (코드에서 val 끝 이후 행을 잘라낸 뒤 작업).
-채택 규칙: val 95% 예측구간 포함률 ≥ 85% (12개월 중 11개월 이상).
+채택 규칙 B: val 95% 예측구간 포함률 ≥ 85%(11/12 이상) 그리고 |편향| ≤ 10%를 만족하는 모델 중 예측구간 폭 최소.
+M2 예측구간: 이동 블록 부트스트랩. M1-T: 제안(미승인) 모델로 판정에서 제외.
 실행: python src/build_s3.py  →  results/s3/
 """
 import re
@@ -27,9 +28,11 @@ OUT = ROOT / "results/s3"
 OUT.mkdir(parents=True, exist_ok=True)
 
 COVER_MIN = 0.85
+BIAS_MAX = 10.0      # 규칙 B: |편향| ≤ 10%
+N_BOOT, SEED = 1000, 20261209
 Z95 = 1.959964
-COLORS = {"M0": "#257de0", "M1-A": "#f47230", "M1-B": "#00b894", "M1-B'": "#00b894", "M2": "#f2a600"}
-STYLES = {"M0": "-", "M1-A": "--", "M1-B": "-.", "M1-B'": ":", "M2": (0, (5, 1, 1, 1))}
+COLORS = {"M0": "#257de0", "M1-A": "#f47230", "M1-B": "#00b894", "M1-B'": "#00b894", "M2": "#f2a600", "M1-T": "#ee7fac"}
+STYLES = {"M0": "-", "M1-A": "--", "M1-B": "-.", "M1-B'": ":", "M2": (0, (5, 1, 1, 1)), "M1-T": (0, (1, 1))}
 plt.rcParams["font.family"] = "Noto Sans CJK JP"
 
 
@@ -46,6 +49,10 @@ wide = pd.read_csv(S1 / "panel_wide.csv", encoding="utf-8-sig")
 wide["ym"] = [f"{y:04d}-{m:02d}" for y, m in zip(wide.year, wide.month)]
 wide["i"] = wide.ym.map(mi)
 wide = wide.set_index("i").sort_index()
+_t = pd.read_csv(ROOT / "data/raw/OA-12052_total_monthly.csv", encoding="utf-8-sig")
+_t = _t.melt(id_vars="년도", value_vars=[f"{k}월" for k in range(1, 13)])
+_t["i"] = _t["년도"].astype(int) * 12 + _t["variable"].str[:-1].astype(int) - 1
+wide["total52"] = pd.to_numeric(_t.set_index("i")["value"], errors="coerce").reindex(wide.index).astype(float)
 reg = pd.read_csv(S1 / "policy_registry.csv", encoding="utf-8-sig").set_index("id")
 units = pd.read_csv(S1 / "units.csv", encoding="utf-8-sig")
 units = units[units.testable].set_index("unit")
@@ -130,24 +137,58 @@ def fit_m1(y_log, d12, comp, idx_fit, idx_val, unit_row):
                         beta_comp=round(float(beta.get("comp", np.nan)), 4))
 
 
-def fit_m2(y_log, d12, cols, idx_fit, idx_val):
-    Y = d12.loc[idx_fit, "_y"].values
-    C = d12.loc[idx_fit, cols].values
-    k = len(cols)
+def _sc_weights(Y, C):
+    k = C.shape[1]
 
     def loss(w):
         a = Y.mean() - C.mean(0) @ w
         return ((Y - a - C @ w) ** 2).sum()
-    res = minimize(loss, np.full(k, 1 / k), method="SLSQP", bounds=[(0, 1)] * k,
-                   constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1}])
-    w = res.x
-    a = Y.mean() - C.mean(0) @ w
-    resid = Y - a - C @ w
-    sd = resid.std(ddof=1) * np.sqrt(len(Y) / max(1, len(Y) - k - 1))
+    w = minimize(loss, np.full(k, 1 / k), method="SLSQP", bounds=[(0, 1)] * k,
+                 constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1}]).x
+    return Y.mean() - C.mean(0) @ w, w
+
+
+def fit_m2(y_log, d12, cols, idx_fit, idx_val, n_boot=N_BOOT, seed=SEED):
+    """합성통제 (Δ12 공간) + 이동 블록 부트스트랩 예측구간.
+
+    부트스트랩: 학습 잔차를 블록(길이 b = ceil(n^(1/3)))으로 재표집해 학습 계열을 재생성 → 가중치 재추정
+    (파라미터 불확실성) → val 12개월에 새 잔차 블록을 더해 예측 경로 생성 (잔차 자기상관 반영).
+    """
+    Y = d12.loc[idx_fit, "_y"].values
+    C = d12.loc[idx_fit, cols].values
+    Cv = d12.loc[idx_val, cols].values
+    a, w = _sc_weights(Y, C)
+    fitted = a + C @ w
+    resid = Y - fitted
+    n, h = len(Y), len(idx_val)
+    b = int(np.ceil(n ** (1 / 3)))
+    rng = np.random.default_rng(seed)
+
+    def block_path(length):
+        out = []
+        while len(out) < length:
+            st = rng.integers(0, n - b + 1)
+            out.extend(resid[st:st + b])
+        return np.array(out[:length])
     base = np.array([y_log.loc[i - 12] for i in idx_val])
-    mu = base + a + d12.loc[idx_val, cols].values @ w
-    return mu, np.full(len(idx_val), sd), dict(weights=", ".join(f"{c}:{x:.2f}" for c, x in zip(cols, w) if x > 0.005),
-                                                 resid_ac1=round(float(np.corrcoef(resid[1:], resid[:-1])[0, 1]), 2))
+    paths = np.empty((n_boot, h))
+    for r in range(n_boot):
+        Ystar = fitted + block_path(n)
+        a_s, w_s = _sc_weights(Ystar, C)
+        paths[r] = base + a_s + Cv @ w_s + block_path(h)
+    mu = base + a + Cv @ w
+    lo, hi = np.quantile(paths, 0.025, axis=0), np.quantile(paths, 0.975, axis=0)
+    # 비교용: 기존 iid 정규 구간
+    sd = resid.std(ddof=1) * np.sqrt(n / max(1, n - len(cols) - 1))
+    return dict(mu=mu, lo=lo, hi=hi, lo_iid=mu - Z95 * sd, hi_iid=mu + Z95 * sd), \
+        dict(weights=", ".join(f"{c}:{x:.2f}" for c, x in zip(cols, w) if x > 0.005),
+             resid_ac1=round(float(np.corrcoef(resid[1:], resid[:-1])[0, 1]), 2), block_len=b, n_boot=n_boot,
+             pi="moving block bootstrap")
+
+
+def gauss(mu, se):
+    mu, se = np.asarray(mu), np.asarray(se)
+    return dict(mu=mu, lo=mu - Z95 * se, hi=mu + Z95 * se)
 
 
 # ---------------- 실행 ----------------
@@ -170,62 +211,86 @@ def run_unit(uid, u):
 
     specs, fcs = [], {}
     mu, se, info = fit_m0(y_log, idx_fit_lvl, idx_val, u, len(idx_fit_lvl))
-    fcs["M0"] = (mu, se); specs.append(dict(model="M0", controls="-", **info))
+    fcs["M0"] = gauss(mu, se); specs.append(dict(model="M0", controls="-", pi="state-space", **info))
     if setA:
         mu, se, info = fit_m1(y_log, d12, zcomposite(d12, setA, idx_fit_d12), idx_fit_d12, idx_val, u)
-        fcs["M1-A"] = (mu, se); specs.append(dict(model="M1-A", controls=",".join(setA), **info))
+        fcs["M1-A"] = gauss(mu, se); specs.append(dict(model="M1-A", controls=",".join(setA), pi="state-space", **info))
     if setB:
         mu, se, info = fit_m1(y_log, d12, zcomposite(d12, setB, idx_fit_d12), idx_fit_d12, idx_val, u)
-        fcs["M1-B"] = (mu, se); specs.append(dict(model="M1-B", controls=",".join(setB), **info))
+        fcs["M1-B"] = gauss(mu, se); specs.append(dict(model="M1-B", controls=",".join(setB), pi="state-space", **info))
         noisyB = [c for c in setB if c in str(s.setA_excluded_noisy).split(",")]
         if noisyB and len(setB) > len(noisyB):
             setBp = [c for c in setB if c not in noisyB]
             mu, se, info = fit_m1(y_log, d12, zcomposite(d12, setBp, idx_fit_d12), idx_fit_d12, idx_val, u)
-            fcs["M1-B'"] = (mu, se); specs.append(dict(model="M1-B'", controls=",".join(setBp), **info))
+            fcs["M1-B'"] = gauss(mu, se); specs.append(dict(model="M1-B'", controls=",".join(setBp), pi="state-space", **info))
     if len(setA) >= 2:
-        mu, se, info = fit_m2(y_log, d12, setA, idx_fit_d12, idx_val)
-        fcs["M2"] = (mu, se); specs.append(dict(model="M2", controls=",".join(setA), **info))
+        fc, info = fit_m2(y_log, d12, setA, idx_fit_d12, idx_val)
+        fcs["M2"] = fc; specs.append(dict(model="M2", controls=",".join(setA), **info))
+
+    # [제안·미승인] M1-T: 총계(OA-12052) − 처치 − S1 제외 분야 = 광역 공통충격 대조
+    dropped = [x.split("[")[0].strip() for x in str(u.controls_dropped).split(";") if "[" in x]
+    T = data["total52"] - data[tgt] - (data[dropped].sum(axis=1) if dropped else 0)
+    d12["_T"] = np.log(T) - np.log(T.shift(12))
+    compT = (d12["_T"] - d12.loc[idx_fit_d12, "_T"].mean()) / d12.loc[idx_fit_d12, "_T"].std()
+    mu, se, info = fit_m1(y_log, d12, compT, idx_fit_d12, idx_val, u)
+    fcs["M1-T"] = gauss(mu, se)
+    specs.append(dict(model="M1-T", controls=f"총계−{tgt}" + ("".join("−" + d for d in dropped)), pi="state-space",
+                      status="제안(미승인), 채택 판정에서 제외", **info))
 
     y = data.loc[idx_val, tgt].astype(float).values
     rows, mets = [], []
-    for name, (mu, se) in fcs.items():
-        mu, se = np.asarray(mu), np.asarray(se)
-        yhat, lo, hi = np.expm1(mu), np.expm1(mu - Z95 * se), np.expm1(mu + Z95 * se)
+    for name, fc in fcs.items():
+        mu, lo_l, hi_l = np.asarray(fc["mu"]), np.asarray(fc["lo"]), np.asarray(fc["hi"])
+        yhat, lo, hi = np.expm1(mu), np.expm1(lo_l), np.expm1(hi_l)
         inside = (y >= lo) & (y <= hi)
         for k, i in enumerate(idx_val):
             rows.append(dict(unit=uid, model=name, ym=ym(i), y=y[k], yhat=round(yhat[k], 1),
                              lo95=round(lo[k], 1), hi95=round(hi[k], 1), inside=bool(inside[k])))
         ape = np.abs(yhat - y) / y
-        mets.append(dict(unit=uid, model=name, n_val=len(y), MAPE_pct=round(100 * ape.mean(), 1),
-                         max_APE_pct=round(100 * ape.max(), 1), bias_pct=round(100 * ((yhat - y) / y).mean(), 1),
-                         RMSE_log=round(float(np.sqrt(((mu - np.log1p(y)) ** 2).mean())), 3),
-                         coverage=f"{int(inside.sum())}/{len(y)}", coverage_pct=round(100 * inside.mean(), 1),
-                         mean_PI_width_pct=round(100 * ((hi - lo) / yhat).mean(), 1),
-                         pass_rule=bool(inside.mean() >= COVER_MIN)))
+        bias = 100 * ((yhat - y) / y).mean()
+        width = 100 * ((hi - lo) / yhat).mean()
+        m = dict(unit=uid, model=name, n_val=len(y), MAPE_pct=round(100 * ape.mean(), 1),
+                 max_APE_pct=round(100 * ape.max(), 1), bias_pct=round(bias, 1),
+                 RMSE_log=round(float(np.sqrt(((mu - np.log1p(y)) ** 2).mean())), 3),
+                 coverage=f"{int(inside.sum())}/{len(y)}", coverage_pct=round(100 * inside.mean(), 1),
+                 mean_PI_width_pct=round(width, 1),
+                 mean_PI_halfwidth_pct=round(width / 2, 1),
+                 pass_coverage=bool(inside.mean() >= COVER_MIN),
+                 pass_bias=bool(abs(bias) <= BIAS_MAX),
+                 candidate=name != "M1-T")
+        if "lo_iid" in fc:
+            lo_i, hi_i = np.expm1(fc["lo_iid"]), np.expm1(fc["hi_iid"])
+            ins_i = (y >= lo_i) & (y <= hi_i)
+            m.update(coverage_iid=f"{int(ins_i.sum())}/{len(y)}", PI_width_iid_pct=round(100 * ((hi_i - lo_i) / yhat).mean(), 1))
+        mets.append(m)
+    # 규칙 B: 포함률 ≥ 11/12, |편향| ≤ 10% 통과 모델 중 예측구간 폭 최소
+    ok = [m for m in mets if m["candidate"] and m["pass_coverage"] and m["pass_bias"]]
+    best = min(ok, key=lambda m: m["mean_PI_width_pct"])["model"] if ok else None
+    for m in mets:
+        m["adopted_ruleB"] = m["model"] == best
     for sp in specs:
         sp["unit"] = uid
-    plot_unit(uid, u, data, tgt, idx_val, fcs)
+    plot_unit(uid, u, data, tgt, idx_val, fcs, best)
     return rows, mets, specs
 
 
-def plot_unit(uid, u, data, tgt, idx_val, fcs):
+def plot_unit(uid, u, data, tgt, idx_val, fcs, best):
     idx_show = pd.Index(range(idx_val[0] - 24, idx_val[-1] + 1))
     fig, ax = plt.subplots(figsize=(10, 4.6), dpi=150)
     ax.axvspan(idx_val[0] - 0.5, idx_val[-1] + 0.5, color="#f2f2f2", zorder=0)
     ax.plot(idx_show, data.loc[idx_show, tgt], color="#1f1f1f", lw=2, label="실측", zorder=5)
-    for name, (mu, se) in fcs.items():
-        ax.plot(idx_val, np.expm1(mu), color=COLORS[name], ls=STYLES[name], lw=2, label=name, zorder=4)
-    mu, se = fcs["M1-A"] if "M1-A" in fcs else fcs["M0"]
-    nm = "M1-A" if "M1-A" in fcs else "M0"
-    ax.fill_between(idx_val, np.expm1(mu - Z95 * se), np.expm1(mu + Z95 * se), color=COLORS[nm], alpha=0.12,
-                    lw=0, label=f"{nm} 95% 예측구간")
+    for name, fc in fcs.items():
+        ax.plot(idx_val, np.expm1(fc["mu"]), color=COLORS[name], ls=STYLES[name], lw=2, label=name, zorder=4)
+    nm = best or ("M1-A" if "M1-A" in fcs else "M0")
+    ax.fill_between(idx_val, np.expm1(fcs[nm]["lo"]), np.expm1(fcs[nm]["hi"]), color=COLORS[nm], alpha=0.14,
+                    lw=0, label=f"{nm} 95% 예측구간" + (" (채택)" if best else " (채택 없음)"))
     ticks = [i for i in idx_show if i % 6 == 0]
     ax.set_xticks(ticks)
     ax.set_xticklabels([ym(i) for i in ticks], fontsize=9)
     ax.set_ylabel(f"{tgt} 월 신고 건수", fontsize=10)
     ax.set_title(f"{uid} 사전 검증 ({u.val}, 회색 구간) — 학습 끝 {u.train.split('~')[1]}", fontsize=11, loc="left")
-    for s in ["top", "right"]:
-        ax.spines[s].set_visible(False)
+    for sp in ["top", "right"]:
+        ax.spines[sp].set_visible(False)
     ax.grid(axis="y", color="#e6e6e6", lw=0.8)
     ax.legend(frameon=False, fontsize=9, ncol=3, loc="upper left")
     fig.tight_layout()
