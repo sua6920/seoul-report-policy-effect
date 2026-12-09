@@ -30,6 +30,8 @@ OUT.mkdir(parents=True, exist_ok=True)
 COVER_MIN = 0.85
 BIAS_MAX = 10.0      # 규칙 B: |편향| ≤ 10%
 N_BOOT, SEED = 1000, 20261209
+# 사용자 결정으로 규칙 B 결과를 덮어쓰는 채택 (2026-12-09): U_P5는 M2의 낮은 편향이 2022-07 한 달 +92% 오차의 상쇄라서 M1-B 사용
+USER_OVERRIDE = {"U_P5": "M1-B"}
 Z95 = 1.959964
 COLORS = {"M0": "#257de0", "M1-A": "#f47230", "M1-B": "#00b894", "M1-B'": "#00b894", "M2": "#f2a600", "M1-T": "#ee7fac"}
 STYLES = {"M0": "-", "M1-A": "--", "M1-B": "-.", "M1-B'": ":", "M2": (0, (5, 1, 1, 1)), "M1-T": (0, (1, 1))}
@@ -266,11 +268,13 @@ def run_unit(uid, u):
     # 규칙 B: 포함률 ≥ 11/12, |편향| ≤ 10% 통과 모델 중 예측구간 폭 최소
     ok = [m for m in mets if m["candidate"] and m["pass_coverage"] and m["pass_bias"]]
     best = min(ok, key=lambda m: m["mean_PI_width_pct"])["model"] if ok else None
+    final = USER_OVERRIDE.get(uid, best)
     for m in mets:
         m["adopted_ruleB"] = m["model"] == best
+        m["adopted_final"] = m["model"] == final
     for sp in specs:
         sp["unit"] = uid
-    plot_unit(uid, u, data, tgt, idx_val, fcs, best)
+    plot_unit(uid, u, data, tgt, idx_val, fcs, final)
     return rows, mets, specs
 
 

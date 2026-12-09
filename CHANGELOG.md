@@ -31,3 +31,8 @@
   - 채택: U_P1 묶음 M1-A, U_P4 M2, U_P5 M2, U_P6 없음
   - U_P6 분석: 교통+기타+격차와 총계도 −21~−32% 감소, 교통 비중 유지 → 분류 변경이 아닌 공통 충격, 검증 불가 권장 (S3.md 9-4)
   - docs/followups/F1_2018-12_reclassification.md 추가 (미실행)
+
+- 요청: 용어 통일 → 반영 (검출 한계, 비검출 구간, 80% 검출 효과; S3.md 10절)
+- 요청: 최소 측정 단위 3개월, U_P5는 M1-B 사용 → 반영
+  - build_s3.py: USER_OVERRIDE = {U_P5: M1-B}, val_metrics.csv에 adopted_final 추가
+  - docs/steps/S4_plan.md 추가 (S4 사전 등록: 채택 모델, 3/6/12개월 및 3개월 블록, 검출 한계 계산, 기간별 정책·사건 표기)
