@@ -5,8 +5,8 @@ EL 2006 Introduction to Machine Learning, final project (1-person team).
 
 The monthly report count of each complaint sector (OA-12051) is forecast as it would have been **without** a policy, using only
 pre-policy data of the treated sector and same-month counts of unaffected sectors. The gap between actual and counterfactual
-over 3/6/12-month windows is the policy effect; detection limits, placebo tests and leave-one-out checks decide whether a
-planner at the 120 Dasan Call Foundation should act on it.
+over 3/6/12-month windows is the policy effect; detection limits, placebo tests and leave-one-out checks decide whether the
+city department that owns the regulation can report it as an effect of the policy.
 
 - Final paper: `paper/final.pdf` (LaTeX source `paper/final.tex`, figures `paper/figures/`)
 - Revised proposal: `paper/proposal_rev.pdf` (source `paper/proposal_rev.tex`)
@@ -56,11 +56,10 @@ Run from the repository root, in this order (each script writes to `results/<ste
 | 5 | `python src/build_s4.py` | `results/s4/` effects, detection limits, monthly counterfactuals | Table V, Fig. 2 |
 | 6 | `python src/build_s5.py` | `results/s5/` in-time/in-space placebo, leave-one-out, final verdicts | Table V, Sec. VI |
 | 7 | `python src/mc_seed_check.py` | `results/s5/mc_seed_check.csv` (20 simulation seeds) | Sec. VI (variability) |
-| 8 | `python src/eda_recap.py` | `results/eda/` Stage-2 baseline MR by split, 12-sector list | Sec. I, Table I, II |
-| 9 | `python src/explore_leadlag.py > results/eda/leadlag.txt` | lead–lag (Granger + BH) exploration | Sec. IV |
-| 10 | `python src/build_s6.py` | `results/s6/` baselines and random forest on the same splits and placebo dates; MR translation | Tables IV, VI, Fig. 3, Sec. VII |
-| 11 | `python src/make_paper_figures.py` | `paper/figures/*.pdf` | Figs. 1–3 |
-| 12 | `cd paper && pdflatex final.tex && pdflatex final.tex` (same for `proposal_rev.tex`) | PDFs | – |
+| 8 | `python src/eda_recap.py` | `results/eda/` Stage-2 baseline MR by split (fixes the baseline rule), 12-sector list | Sec. I, Table I, II |
+| 9 | `python src/build_s6.py` | `results/s6/` baselines and random forest on the same splits and placebo dates | Tables IV, VI, Fig. 3, Sec. VII |
+| 10 | `python src/make_paper_figures.py` | `paper/figures/*.pdf` | Figs. 1–3 |
+| 11 | `cd paper && pdflatex final.tex && pdflatex final.tex` (same for `proposal_rev.tex`) | PDFs | – |
 
 Leakage guards: each unit cuts data at the end of validation in S3 (assert), masks the treated sector after the policy month in
 S4–S6 (assert), and placebo runs use only months before the real policy date (assert). Random seeds: S3 `20261209`,
@@ -76,7 +75,7 @@ S4/S5 `20261210` (passed as `rng=` to statsmodels), RF seeds 0–4.
 | F1 | 2018-12 분류 체계 변경 검정 | 완료(H1 기각) → [docs/followups/F1_2018-12_reclassification.md](docs/followups/F1_2018-12_reclassification.md) |
 | S4 | 효과 추정 (U_P1 묶음, U_P1, U_P4, U_P5) | 완료(seed 정정 재실행) → [docs/steps/S4.md](docs/steps/S4.md) |
 | S5 | 시간·공간 placebo, 하나씩 빼기, 최종 판정 | 완료 → [docs/steps/S5.md](docs/steps/S5.md). P5만 효과 있음(증가), P1 묶음·P4 판단 불가 |
-| S6 | 논문용 비교: 고정 baseline(최근 3개월 평균)·전년 동월·직전 달·RF, MR 환산 | 완료 → [docs/steps/S6.md](docs/steps/S6.md) |
+| S6 | 논문용 비교: 고정 baseline(최근 3개월 평균)·전년 동월·직전 달·RF | 완료 → [docs/steps/S6.md](docs/steps/S6.md) |
 
 ## Structure
 

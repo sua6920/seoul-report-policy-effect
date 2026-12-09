@@ -65,3 +65,6 @@
   - src/build_s6.py, results/s6/, docs/steps/S6.md: baseline·RF를 같은 분할·같은 가짜 시행일에서 비교, U_P5 효과의 MR 환산 (테스트 개방 후 추가한 비교, 판정 변경 없음)
   - src/eda_recap.py, src/explore_leadlag.py(탐색 단계 스크립트 이관), src/make_paper_figures.py, paper/(final.tex, proposal_rev.tex, figures)
   - README 영문 재작성(재현 순서, 버전, 데이터 출처), requirements 버전 고정
+- 요청: 수혜자를 서울시 정책 소관 부서로 변경(안 a), final 결과와 관련 없는 내용(상담 시간·ARS·콜센터 연결, MR의 상담 시간 환산, 선후행 탐색, 재현 안 되는 Stage 2 세부 전처리 수치, 콜센터·311 참고문헌) 제거 → 반영
+  - Stage 2와의 연결은 "같은 전처리 데이터를 쓰고 목적만 바꾼 이유"와 교수 피드백 요구(MR 정의식, baseline 고정)만 유지
+  - src/build_s6.py에서 MR 환산 제거, src/explore_leadlag.py·results/eda/leadlag.txt 삭제, docs/steps/S6.md·README 갱신, proposal 재작성

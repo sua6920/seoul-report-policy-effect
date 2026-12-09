@@ -1,5 +1,4 @@
-"""S6 (논문용 비교): proposal의 baseline 규칙과 Random Forest를 채택 모델과 같은 분할에서 비교하고,
-U_P5 효과를 proposal 지표 MR로 환산한다.
+"""S6 (논문용 비교): proposal의 baseline 규칙과 Random Forest를 채택 모델과 같은 분할에서 비교한다.
 
 - Baseline (proposal 규칙, 수준 반사실): 최근 3개월 평균(고정 baseline; 2025 검증 최선, 교수 피드백),
   직전 달, 전년 같은 달(재귀). 학습 파라미터가 없으므로 val/test에서 고르지 않는다.
@@ -9,7 +8,6 @@ U_P5 효과를 proposal 지표 MR로 환산한다.
   (1) val 12개월 MAPE·편향 (S3와 같은 정의)
   (2) 시간 placebo (S5와 같은 가짜 시행일·창·제외 규칙): placebo 효과의 중앙값, 평균 |효과|(잡음 바닥),
       경험적 2.5/97.5% 분위수(경험적 검출 한계), 실제 효과의 경험적 p (|log(1+효과)| 순위)
-- MR 환산: U_P5 테스트 월에서 가로정비 실측을 반사실로 바꾼 12분야 비중과 실제 비중의 MR
 
 실행: python src/build_s6.py → results/s6/
 """
@@ -24,7 +22,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import registry as R  # noqa: E402
 import build_s3 as S3  # noqa: E402
 import build_s4 as S4  # noqa: E402
-import eda_recap as E  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results/s6"
@@ -159,39 +156,11 @@ def main():
         summ.append(row)
     summ = pd.DataFrame(summ)
 
-    mr = mr_bridge()
-    for nm, df in [("val_metrics", val), ("real_effects", real), ("placebo_time", pl), ("comparison", summ),
-                   ("mr_bridge_U_P5", mr)]:
+    for nm, df in [("val_metrics", val), ("real_effects", real), ("placebo_time", pl), ("comparison", summ)]:
         df.to_csv(OUT / f"{nm}.csv", index=False, encoding="utf-8-sig")
     pd.set_option("display.width", 250)
     pd.set_option("display.max_columns", 20)
     print(summ.to_string(index=False))
-    print(mr.to_string(index=False))
-
-
-def mr_bridge():
-    """U_P5: 가로정비 실측 → 반사실로 바꾼 12분야 비중 vs 실제 비중의 MR, 그리고 계획 규칙(최근 3개월 평균)의 MR 분해."""
-    X = E.load12()
-    mc = pd.read_csv(ROOT / "results/s4/monthly_counterfactual.csv", encoding="utf-8-sig")
-    mc = mc[mc.unit == "U_P5"].copy()
-    mc["i"] = mc.ym.map(mi)
-    S = X.div(X.sum(axis=1), axis=0)
-    rule = (S.shift(1) + S.shift(2) + S.shift(3)) / 3
-    rows = []
-    for _, r in mc.iterrows():
-        i = r.i
-        xc = X.loc[i].copy()
-        assert xc["가로정비"] == r.actual
-        xc["가로정비"] = r.counterfactual
-        sc = xc / xc.sum()
-        sa = S.loc[i]
-        # 규칙 예측은 i-1..i-3의 실제 비중(정책 이후 달 포함 가능): 계획자가 실제로 쓰는 값
-        rows.append(dict(ym=r.ym, actual=int(r.actual), counterfactual=round(r.counterfactual),
-                         share_actual_pct=round(100 * sa["가로정비"], 2), share_cf_pct=round(100 * sc["가로정비"], 2),
-                         MR_policy=round(0.5 * (sa - sc).abs().sum(), 4),
-                         MR_rule_vs_actual=round(0.5 * (rule.loc[i] - sa).abs().sum(), 4),
-                         MR_rule_vs_cf=round(0.5 * (rule.loc[i] - sc).abs().sum(), 4)))
-    return pd.DataFrame(rows)
 
 
 if __name__ == "__main__":
