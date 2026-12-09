@@ -1,0 +1,48 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{kotex}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage[compact]{titlesec}
+\titlespacing*{\section}{0pt}{0.6em}{0.2em}
+\titleformat*{\section}{\large\bfseries}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+
+\title{\vspace{-2.5em}\large\textbf{Did the Policy Move the Complaints? Counterfactual Forecasts of Monthly Smart Complaint Reports for the 120 Dasan Call Center (Revised Proposal)}}
+\author{전수아 (Sua Jeon) (20250480)}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.6em}
+
+\section{Beneficiary and Decision}
+The users are the operations planners of the 120 Dasan Call Foundation, which runs Seoul's 120 complaint center. When a policy changes what residents report (new reportable violations, a shorter app procedure, a law that lets parties hang banners without a permit), the affected sector's volume moves. The planners must decide whether the move is caused by the policy and how long it lasts, and therefore whether to shift agent hours to that sector for a quarter, for a year, or not at all. Stage~2 showed why this matters more than the original mix forecast: transport ranks first in every month, last month's mix is hard to beat (MR 0.027 on 2026), and the months in which every rule fails are policy and booking events.
+
+\section{Prediction Problem}
+\textbf{Target and unit:} one row is one complaint sector in one month. For a policy first applying in month $d$ to sector $j$, we predict the counterfactual count $\hat y_{j,t}$ that sector $j$ would have had in month $t\ge d$ without the policy. The effect over a window $W$ of 3, 6 or 12 months is $E_W=\sum_{W}y_{j,t}/\sum_{W}\hat y_{j,t}-1$. The target (monthly sector counts) and the preprocessing are those of the original proposal.
+
+\textbf{Information available at prediction time:} the evaluation is made after $W$ ends. It uses sector $j$ only before $d$, the same-month counts of unaffected (control) sectors up to $t$, and the calendar. The treated sector's post-policy counts are never inputs.
+
+\section{Data}
+OA-12051 (서울시 스마트 불편신고 분야별 신고 현황, SmartUncomfStatSector): 2012-08 to 2026-07, 168 months $\times$ 12 sectors plus total; target and controls. OA-12052 (서울시 년도별/월별 불편신고건수 정보, SmartUncomfStatMonth): citywide monthly total, 2012--2026; consistency and regime checks. Both are CSV downloads (about 15 KB and 2 KB) from their pages on data.seoul.go.kr. A registry of eight policies (2018--2025) is built from city press releases and legal records. Nine sectors are used; ``Other'' (booked outside the 12 sectors for 25 months), fire safety and economy (near empty) are excluded.
+
+\section{Evaluation}
+\textbf{Metric:} (i) on the 12 pre-policy months, MAPE, bias and coverage of the 95\% interval (adopt only if $\ge$11/12 covered and $|\text{bias}|\le10\%$); (ii) on test, $E_W$ against its detection limit (2.5/97.5\% quantiles of simulated counterfactual sums); (iii) the false-alarm rate on fake pre-policy start dates (placebos), which is what a wrong reallocation costs. To express an effect in hours we keep the original metric $\mathrm{MR}_t=\tfrac12\sum_{s=1}^{12}|\hat s_{s,t}-s_{s,t}|$, with shares $s_{s,t}=y_{s,t}/\sum_k y_{k,t}$.
+
+\textbf{Baseline:} fixed to the rule that was best on the 2025 validation year of the original task, the mean of the last three months (MR 0.0970, vs.\ 0.0973 for last month), held flat after $d$. Models to beat it: an ARMA model on 12-month differences with a composite of control sectors, a synthetic control, and a random forest.
+
+\textbf{Split:} per policy, training 2016-01 to $d-13$, validation $d-12$ to $d-1$, test from $d$ to the next policy of the sector, the next booking regime, or 2026-07. Rules are committed to git before the test months are opened, and the test is used once.
+
+\newpage
+\section*{Generative AI Disclosure}
+Claude (Anthropic; Sonnet 5.5 for the original proposal, Opus 5.5 for this revision) was used to list alternative topics with their beneficiaries and decisions, to check which Seoul policies fall inside the data period, and to design the split so that no policy enters its own training data. Prompt (translated): ``Design a policy-effect model in which the policy is not in the training data and held-out test months verify the effect; keep the controls uncontaminated and account for changes in the aggregation method.'' As a result, controls are restricted to sectors without events in the validation and test periods, and policies less than 12 months apart are evaluated as one bundle.
+
+\end{document}

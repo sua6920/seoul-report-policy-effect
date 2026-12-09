@@ -1,0 +1,72 @@
+
+=== 2016-01~2024-12 | count | n(Δ12)=108 | ADF p max=0.942 | 95% CCF band ±0.191
+raw Granger lag1 p<0.05: 16 /72 | BH q<0.05 lag1: 2 | BH q<0.05 lag1-3(Bonf-within): 1
+  환경→치수방재 ccf(l1)=-0.28 best lag=1 (-0.28) granger1 p=0.0001 q=0.010
+  공원녹지→주택건축 ccf(l1)=-0.21 best lag=1 (-0.21) granger1 p=0.0006 q=0.020
+  주택건축→환경 ccf(l1)=+0.04 best lag=5 (+0.47) granger1 p=0.0031 q=0.056
+  교통→치수방재 ccf(l1)=-0.08 best lag=2 (-0.10) granger1 p=0.0026 q=0.056
+  환경→공원녹지 ccf(l1)=-0.29 best lag=1 (-0.29) granger1 p=0.0050 q=0.072
+  공원녹지→환경 ccf(l1)=-0.20 best lag=1 (-0.20) granger1 p=0.0093 q=0.077
+  치수방재→환경 ccf(l1)=-0.25 best lag=1 (-0.25) granger1 p=0.0097 q=0.077
+  치수방재→주택건축 ccf(l1)=-0.16 best lag=4 (-0.18) granger1 p=0.0074 q=0.077
+  [H] 치수방재→도로: ccf l1=+0.01, best lag 5 (-0.18), granger l1 p=0.145 q=0.360
+  [H] 도로→교통: ccf l1=+0.01, best lag 5 (-0.10), granger l1 p=0.996 q=0.996
+  [H] 치수방재→교통: ccf l1=-0.25, best lag 1 (-0.25), granger l1 p=0.044 q=0.213
+  [H] 교통→청소: ccf l1=-0.07, best lag 4 (+0.16), granger l1 p=0.444 q=0.711
+  [H] 교통→환경: ccf l1=+0.01, best lag 6 (+0.12), granger l1 p=0.094 q=0.293
+  [H] 청소→환경: ccf l1=-0.19, best lag 1 (-0.19), granger l1 p=0.465 q=0.712
+  [H] 환경→청소: ccf l1=+0.03, best lag 5 (-0.15), granger l1 p=0.627 q=0.809
+
+=== 2016-01~2024-12 | share | n(Δ12)=108 | ADF p max=0.754 | 95% CCF band ±0.189
+raw Granger lag1 p<0.05: 27 /72 | BH q<0.05 lag1: 10 | BH q<0.05 lag1-3(Bonf-within): 9
+  공원녹지→주택건축 ccf(l1)=-0.16 best lag=1 (-0.16) granger1 p=0.0000 q=0.001
+  치수방재→가로정비 ccf(l1)=+0.05 best lag=2 (+0.22) granger1 p=0.0001 q=0.002
+  보건→주택건축 ccf(l1)=-0.33 best lag=1 (-0.33) granger1 p=0.0006 q=0.011
+  환경→가로정비 ccf(l1)=-0.10 best lag=6 (+0.13) granger1 p=0.0006 q=0.011
+  공원녹지→도로 ccf(l1)=+0.24 best lag=1 (+0.24) granger1 p=0.0013 q=0.018
+  치수방재→주택건축 ccf(l1)=-0.04 best lag=2 (-0.21) granger1 p=0.0027 q=0.032
+  공원녹지→환경 ccf(l1)=-0.15 best lag=2 (-0.17) granger1 p=0.0034 q=0.035
+  도로→가로정비 ccf(l1)=+0.07 best lag=2 (+0.14) granger1 p=0.0051 q=0.041
+  [H] 치수방재→도로: ccf l1=+0.06, best lag 5 (-0.15), granger l1 p=0.012 q=0.058
+  [H] 도로→교통: ccf l1=+0.01, best lag 5 (+0.12), granger l1 p=0.242 q=0.378
+  [H] 치수방재→교통: ccf l1=-0.08, best lag 5 (+0.16), granger l1 p=0.083 q=0.170
+  [H] 교통→청소: ccf l1=-0.01, best lag 4 (+0.33), granger l1 p=0.643 q=0.784
+  [H] 교통→환경: ccf l1=+0.00, best lag 3 (+0.19), granger l1 p=0.603 q=0.755
+  [H] 청소→환경: ccf l1=-0.25, best lag 1 (-0.25), granger l1 p=0.175 q=0.294
+  [H] 환경→청소: ccf l1=+0.19, best lag 1 (+0.19), granger l1 p=0.329 q=0.494
+
+=== 2019-01~2024-12 | count | n(Δ12)=72 | ADF p max=0.925 | 95% CCF band ±0.233
+raw Granger lag1 p<0.05: 12 /72 | BH q<0.05 lag1: 1 | BH q<0.05 lag1-3(Bonf-within): 0
+  공원녹지→주택건축 ccf(l1)=-0.11 best lag=1 (-0.11) granger1 p=0.0003 q=0.018
+  공원녹지→환경 ccf(l1)=-0.01 best lag=3 (+0.22) granger1 p=0.0022 q=0.080
+  공원녹지→도로 ccf(l1)=+0.17 best lag=2 (+0.32) granger1 p=0.0044 q=0.105
+  치수방재→주택건축 ccf(l1)=-0.02 best lag=3 (+0.20) granger1 p=0.0111 q=0.116
+  공원녹지→보건 ccf(l1)=+0.24 best lag=1 (+0.24) granger1 p=0.0106 q=0.116
+  보건→주택건축 ccf(l1)=-0.38 best lag=1 (-0.38) granger1 p=0.0113 q=0.116
+  보건→도로 ccf(l1)=+0.26 best lag=1 (+0.26) granger1 p=0.0090 q=0.116
+  도로→환경 ccf(l1)=-0.08 best lag=4 (+0.10) granger1 p=0.0191 q=0.172
+  [H] 치수방재→도로: ccf l1=-0.12, best lag 2 (+0.33), granger l1 p=0.479 q=0.676
+  [H] 도로→교통: ccf l1=+0.09, best lag 5 (-0.22), granger l1 p=0.523 q=0.697
+  [H] 치수방재→교통: ccf l1=-0.15, best lag 1 (-0.15), granger l1 p=0.204 q=0.387
+  [H] 교통→청소: ccf l1=-0.12, best lag 3 (+0.18), granger l1 p=0.692 q=0.816
+  [H] 교통→환경: ccf l1=+0.00, best lag 4 (-0.10), granger l1 p=0.510 q=0.693
+  [H] 청소→환경: ccf l1=-0.03, best lag 3 (+0.11), granger l1 p=0.095 q=0.281
+  [H] 환경→청소: ccf l1=-0.18, best lag 6 (+0.21), granger l1 p=0.325 q=0.544
+
+=== 2019-01~2024-12 | share | n(Δ12)=72 | ADF p max=0.502 | 95% CCF band ±0.233
+raw Granger lag1 p<0.05: 14 /72 | BH q<0.05 lag1: 3 | BH q<0.05 lag1-3(Bonf-within): 0
+  공원녹지→주택건축 ccf(l1)=-0.15 best lag=1 (-0.15) granger1 p=0.0013 q=0.032
+  공원녹지→도로 ccf(l1)=+0.12 best lag=2 (+0.32) granger1 p=0.0013 q=0.032
+  가로정비→교통 ccf(l1)=+0.08 best lag=2 (-0.24) granger1 p=0.0011 q=0.032
+  보건→도로 ccf(l1)=+0.32 best lag=4 (-0.34) granger1 p=0.0086 q=0.108
+  공원녹지→환경 ccf(l1)=-0.03 best lag=4 (-0.23) granger1 p=0.0075 q=0.108
+  공원녹지→보건 ccf(l1)=+0.07 best lag=2 (+0.13) granger1 p=0.0090 q=0.108
+  보건→주택건축 ccf(l1)=-0.32 best lag=1 (-0.32) granger1 p=0.0131 q=0.135
+  도로→환경 ccf(l1)=-0.13 best lag=1 (-0.13) granger1 p=0.0191 q=0.153
+  [H] 치수방재→도로: ccf l1=-0.03, best lag 2 (+0.30), granger l1 p=0.339 q=0.572
+  [H] 도로→교통: ccf l1=+0.07, best lag 5 (-0.17), granger l1 p=0.850 q=0.892
+  [H] 치수방재→교통: ccf l1=-0.16, best lag 1 (-0.16), granger l1 p=0.093 q=0.291
+  [H] 교통→청소: ccf l1=+0.05, best lag 2 (-0.17), granger l1 p=0.299 q=0.543
+  [H] 교통→환경: ccf l1=-0.10, best lag 4 (-0.33), granger l1 p=0.277 q=0.543
+  [H] 청소→환경: ccf l1=-0.09, best lag 3 (+0.14), granger l1 p=0.190 q=0.427
+  [H] 환경→청소: ccf l1=+0.04, best lag 6 (+0.25), granger l1 p=0.663 q=0.795

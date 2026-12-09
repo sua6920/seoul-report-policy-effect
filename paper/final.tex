@@ -1,0 +1,290 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{kotex}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{multirow}
+\usepackage{array}
+
+\newcommand{\figdir}{figures}
+\setlength{\tabcolsep}{3.2pt}
+
+\begin{document}
+
+\title{Did the Policy Move the Complaints? Counterfactual Forecasts of Monthly Smart Complaint Reports for Policy Verification at Seoul's 120 Dasan Call Center}
+
+\author{
+\IEEEauthorblockN{전수아 (Sua Jeon), 20250480}
+\IEEEauthorblockA{KENTECH}
+}
+
+\maketitle
+
+\begin{abstract}
+When a regulation changes what Seoul residents report, the operations planners of the 120 Dasan Call Foundation must decide whether the change in a sector's report volume is real and lasting enough to move agent hours.
+We keep the target of our proposal, the monthly report count of each complaint sector (OA-12051, OA-12052), but forecast the count that would have occurred without the policy, from the sector's pre-policy history and the same-month counts of unaffected sectors.
+On four policy units, with rules fixed before the post-policy months were opened, the party-banner deregulation of December 2022 (P5) raised street-maintenance reports by $+45.5\%$ over 12 months (77,770 vs.\ 53,459), outside the detection limit and beyond 48 placebo dates ($p=0.02$), robust to dropping any control and to two other counterfactual methods; the planners' fixed rule (mean of the last three months) cannot separate the same effect from noise ($p=0.12$).
+Three transport-reporting policies (2018--2020) could not be judged: their counterfactual depends on the method, even in sign, because the pre-policy history is a short growth phase.
+\end{abstract}
+
+\section{Introduction}
+\textbf{Beneficiary and decision.}
+The beneficiaries are the operations planners of the 120 Dasan Call Foundation, as in our proposal. Besides the monthly split of agent hours, they face a recurring question that the proposal did not address: a policy takes effect that changes what citizens can or want to report, such as new reportable violations, a shorter app reporting procedure, or a law that lets parties hang banners without a permit. The affected sector's volume then moves, and the planners must decide whether the move is caused by the policy and how long it lasts, i.e., whether to shift hours (and menu attention) to that sector for a quarter, for a year, or not at all.
+
+\textbf{Prediction problem.}
+One row is one complaint sector in one month. For a policy that first applies in month $d$ to sector $j$, we predict $\hat y_{j,t}$, the count that sector $j$ would have had in month $t\ge d$ without the policy (the counterfactual). The effect over a window $W$ of consecutive months is
+\begin{equation}
+E_W=\textstyle\sum_{t\in W} y_{j,t}\,/\,\sum_{t\in W}\hat y_{j,t}-1 .
+\end{equation}
+\textbf{Known at prediction time.} The evaluation is made after $W$ ends. It may use sector $j$ only before $d$ and the unaffected (control) sectors up to $t$; the treated sector's post-policy counts are never inputs (masked in code and asserted).
+
+\textbf{From the proposal to this paper.}
+Our Stage-2 analysis (``EDA'') of the same data changed what is worth predicting. Transport ranked first in all 91 months, so the first ARS position needs no forecast. Copying last month's shares was hard to beat (misallocation rate MR 0.035 in training, 0.027 in test). The months in which every rule failed (6 of 12 validation months with MR $>0.09$) were surges and booking changes, i.e., administrative and policy events, which a mix forecaster cannot learn from 72 months. We therefore keep the target (monthly sector counts), the data and the preprocessing, and change the purpose from \emph{allocating hours by next month's mix} to \emph{verifying whether a policy moved a sector's volume}. A first alternative, predicting one sector from another sector's previous month, was dropped because none of seven hypothesized lead--lag pairs survived a false-discovery-rate correction (Section~\ref{sec:eda}). Table~\ref{tab:feedback} lists how the proposal comments and peer reviews are addressed.
+
+\begin{table}[t]
+\caption{Feedback on the proposal and Stage-2 paper, and where it is addressed}
+\label{tab:feedback}
+\centering\footnotesize
+\begin{tabular}{@{}p{3.55cm}p{4.75cm}@{}}
+\toprule
+Feedback & Response in this paper \\
+\midrule
+Instructor: fix the baseline rule by 2025 validation performance & Mean of the last 3 months (validation MR 0.0970 vs.\ 0.0973 for last month and 0.1122 for same month last year) is the fixed baseline for every unit (Sec.~\ref{sec:method}) \\
+Instructor: give the MR formula and all 12 sectors & Eq.~(2), Table~\ref{tab:sectors}, Fig.~\ref{fig:overview} \\
+Instructor: submit README and LaTeX source & Supplementary zip (git repository) \\
+Review 1: list all categories, add an overview figure, fewer numbers in text & Fig.~\ref{fig:overview} shows all 12 sectors; numbers moved to tables \\
+Review 2: say ``error of the persistence rule'', not ``baseline error''; check similarity of series; try random forest & Terminology changed; prewhitened correlations select controls (Sec.~\ref{sec:eda}); random forest added as a comparator (Sec.~\ref{sec:results}) \\
+Review 3: app reports are a proxy for calls; effect of the ``Other'' reclassification & Limitations (Sec.~\ref{sec:limits}); ``Other'' excluded and the 2018-12 reclassification tested (Sec.~\ref{sec:data}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Contribution.}
+(i) A protocol that turns a monthly count forecaster into a policy test a planner can act on: pre-registered splits and rules, a detection limit for each window, and a false-alarm rate measured on pre-policy placebo dates.
+(ii) Evidence that P5 raised street-maintenance reports by about $+45\%$ over a year, concentrated in the first six months, which the planners' fixed rule cannot detect.
+(iii) A documented negative result: three transport-reporting policies cannot be judged from these data, with the reason quantified.
+
+\section{Related Work}
+Interrupted time series analysis estimates a policy effect from the pre-intervention trend of the treated series alone \cite{bernal2017}; our univariate model M0 is of this type and failed validation, because transport's trend is too steep to extrapolate. Synthetic control builds the counterfactual from a weighted combination of untreated units and judges significance with placebo units \cite{abadie2010,abadie2015,abadie2021}; we use untreated complaint sectors as units (M2) and borrow both the in-space and in-time placebo. Bayesian structural time series (CausalImpact) predicts the treated series from contemporaneous control series in a state-space model \cite{brodersen2015}; our M1 models follow the same idea with an ARMA error and a composite control. These studies treat one intervention on well-measured units; our units are complaint categories whose booking changes, and several policies overlap, so we add regime flags, policy bundles and a decision-oriented false-alarm rate. Call-center forecasting \cite{ibrahim2016} and 311 request forecasting \cite{cheng2022} predict volumes for staffing but do not ask whether a policy moved them. Correlations between trending, seasonal series are largely spurious \cite{granger1974}, so we select controls by prewhitened correlation; the moving-block bootstrap \cite{kunsch1989} gives intervals that respect residual autocorrelation; random forests \cite{breiman2001} serve as a nonlinear comparator; and time-ordered evaluation follows \cite{bergmeir2012}.
+
+\section{Data and Preprocessing}\label{sec:data}
+\textbf{Sources.} The data are unchanged from Stage~2: OA-12051 (SmartUncomfStatSector, monthly reports in 12 sectors) \cite{oa12051} and OA-12052 (SmartUncomfStatMonth, citywide monthly total) \cite{oa12052}, 2012-08 to 2026-07, with the same cleaning (sorting 14 misplaced row pairs, pre-launch zeros set to missing, the 2025-07 total mismatch flagged). Table~\ref{tab:sectors} lists the 12 sectors.
+
+\begin{table}[t]
+\caption{The 12 sectors of OA-12051 (mean share of the 12-sector sum, 2019--2024) and their role}
+\label{tab:sectors}
+\centering\footnotesize
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Sector (Korean) & English & Share & Role \\
+\midrule
+교통 & Transport & 74.9\% & treated \\
+가로정비 & Street maintenance & 8.0\% & treated (P5) \\
+청소 & Cleaning & 5.5\% & control \\
+기타 불편사항 & Other & 3.5\% & excluded$^a$ \\
+도로 & Road & 3.1\% & control \\
+환경 & Environment & 2.1\% & control \\
+공원녹지 & Parks and green space & 1.0\% & control \\
+주택건축 & Housing and building & 0.7\% & control \\
+치수방재 & Flood control & 0.7\% & control \\
+보건 & Public health & 0.5\% & control \\
+소방안전 & Fire safety & 0.0\% & excluded$^b$ \\
+경제/산업 & Economy and industry & 0.0\% & excluded$^b$ \\
+\bottomrule
+\multicolumn{4}{@{}p{8.3cm}@{}}{\scriptsize $^a$Booked in the total--12-sector gap for 25 months. $^b$Near empty (fire safety: none after 2022-09; economy: mean share 0.006\%). Street maintenance is a control for the transport units.}
+\end{tabular}
+\end{table}
+
+\textbf{Changes for the new purpose.} (1) The window starts in 2015-01 instead of 2019-01, because the first policies date from 2018; 2015 serves only as history for 12-month differences. (2) Nine sectors are used. ``Other'' is excluded because Stage~2 showed it moving into the gap between the total and the 12 sectors for 25 months, so its counts reflect booking rather than demand; the two near-empty sectors are excluded. (3) Counts are modelled as $\log(1+y)$ and, for the controls, as 12-month differences $\Delta_{12}\log(1+y)$, which remove each series' own seasonality and level. (4) Three booking regimes are flagged: R1 to 2022-09, R2 2022-10 to 2024-12 (``Other'' in the gap), R3 from 2025-01 (gap $\approx0$).
+
+\textbf{Policy registry.} Eight policies were dated from city press releases and legal records \cite{p1src,p4src,p5law,p6src}: expansion of citizen traffic reporting and an app overhaul (P1, 2018-12-01), nationwide resident reporting of four parking violations (P2, 2019-04-17), 24-hour reporting near hydrants (P3a, 2019-05-30) and near crossings and bus stops (P3b, 2019-09-19), a shorter parking-report procedure (P4, 2020-11-17), permit-free party banners (P5, 2022-12-11), a limit of two banners per district (P5b, 2024-01-12) and a personal-mobility parking menu (P6, 2025-07-21). The exposure of the first month is the fraction of its days after the start date (P5: 0.68). P5 is assigned to street maintenance, which covers illegal advertisements in the app's report types; this mapping is our estimate.
+
+\textbf{Units and split.} Policies of the same sector less than 12 months apart form one bundle (P1--P3b). For each unit, training runs from 2016-01 to 13 months before $d$, validation is the 12 months before $d$, and test runs from $d$ to the next bundle, regime change or 2026-07. A unit is testable if no same-sector policy starts in validation, earlier policies were seen for $\ge6$ training months, and the test has $\ge3$ months. Four units qualify (Table~\ref{tab:units}); P2, P3a and P3b alone, and P5b, do not. Whether the 2018-12 app overhaul also reclassified other sectors (Review~3) was tested with a compositional (Aitchison) distance against 33 placebo windows: the change was smaller than usual (9th percentile), so no regime break was added.
+
+\begin{table}[t]
+\caption{Testable units, splits (months), controls and adopted model}
+\label{tab:units}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.15cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.95cm}>{\raggedright\arraybackslash}p{3.15cm}@{}}
+\toprule
+Unit & Train / val & Test & Controls; model \\
+\midrule
+U\_P1 bundle & 16-01--17-11 / 12 & 18-12--20-10 (23) & flood, health, parks, env.; M1-A \\
+U\_P1 & same & 18-12--19-03 (4) & same \\
+U\_P4 & 16-01--19-10 / 12 & 20-11--22-09 (23) & housing, flood, health, parks, env.; M2 \\
+U\_P5 & 16-01--21-11 / 12 & 22-12--23-12 (13) & parks, health, flood, cleaning; M1-B \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exploratory Data Analysis}\label{sec:eda}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{\figdir/fig1_overview.pdf}
+\caption{All 12 sectors, monthly reports (log scale), 2015-01 to 2026-07. Dashed lines: policy start dates in that sector. Grey band: regime R2 (2022-10 to 2024-12), when ``Other'' was booked in the gap. Labels give the mean share of the 12-sector sum in 2019--2024 and the role in this study.}
+\label{fig:overview}
+\end{figure*}
+
+\textbf{Transport is a smooth trend that other sectors barely touch.} Transport is three quarters of all reports (Fig.~\ref{fig:overview}); in every unit its seasonal-trend (STL) decomposition gives trend strength 0.98--0.99 and a residual share of only 0.01--0.02 of its variance \cite{hyndman2021}. Its pre-policy history is a growth phase: 172,753 reports in 2016, 247,288 in 2017 and 349,535 in 2018 (+43\%, +41\%).
+
+\textbf{Raw correlations between sectors are mostly spurious.} For the 30 treated--control pairs, the median correlation of log counts exceeds the prewhitened correlation of $\Delta_{12}$ series by 0.43, and only 9 pairs share shocks ($p<0.10$ after prewhitening). For example, housing and transport before P4 correlate at $+0.81$ in levels and $+0.13$ after prewhitening. This answers Review~2's question on the similarity of series: similarity in level comes from shared trend and season, not from shared shocks, so controls enter as $\Delta_{12}$ series and set B keeps only prewhitened, sign-stable controls.
+
+\textbf{There is no usable lead--lag structure.} Among 72 directed sector pairs, the seven hypothesized links (e.g., flood control $\to$ road, transport $\to$ cleaning) had no Granger test surviving the Benjamini--Hochberg correction \cite{bh1995} in any of four settings (two windows, counts or shares; smallest $q=0.058$), and the set of significant pairs changed between settings.
+
+\textbf{Large moves are events.} Street maintenance has one-month pulses (3.0--4.6 times its median in 2024-10, 2025-04, 2025-11), housing and street maintenance swap volume in 2025-08, and from 2024-12 the citywide total fell 21--32\% year on year while transport kept 70--76\% of it. The last event is common to all sectors and precedes P6, so P6 was dropped: every model over-predicted its validation year by 36--38\%.
+
+\section{Method}\label{sec:method}
+\textbf{Metrics and why they changed.} The proposal's metric is
+\begin{equation}
+\mathrm{MR}_t=\tfrac12\textstyle\sum_{s=1}^{12}\lvert \hat s_{s,t}-s_{s,t}\rvert,\quad s_{s,t}=y_{s,t}/\textstyle\sum_{k=1}^{12}y_{k,t},
+\end{equation}
+the fraction of agent hours in the wrong sector if hours follow the forecast shares. It scores a forecast of all 12 shares; a policy test needs one sector's counterfactual level and its uncertainty. We therefore use (a) on validation, MAPE, bias and 95\% interval coverage of the counterfactual over the 12 pre-policy months; (b) on test, the effect $E_W$ for $W$ = 3, 6 and 12 months from the first fully exposed month, with its \emph{detection limit}: the 2.5\% and 97.5\% quantiles of $S^*/S-1$, where $S$ is the counterfactual sum over $W$ and $S^*$ its simulated values; an effect outside the limit is ``detected''. MR is kept to express an effect in hours (Section~\ref{sec:benefit}).
+
+\textbf{Baseline.} Following the instructor's comment, the baseline is fixed to the rule that was best on the 2025 validation year of the original task, the mean of the last three months: $\hat y_{j,t}=\frac13\sum_{k=1}^{3}y_{j,d-k}$ for all $t\ge d$, i.e., the planner's default expectation. Last month and same month last year are reported for reference. None has parameters, so none is chosen on test.
+
+\textbf{Models.} All are fitted on pre-policy months only.
+M0: $\log(1+y)$ on month dummies, a linear trend, step dummies of earlier policies and ARMA errors (interrupted time series).
+M1: $\Delta_{12}\log(1+y_{j,t})=c+\beta\,\bar z_t+u_t$, $u_t\sim$ ARMA$(p,q)$, where $\bar z_t$ is the equal-weight mean of the standardized $\Delta_{12}$ series of the controls (M1-A: all non-noisy controls; M1-B: prewhitened controls). Equal weights avoid fitting one coefficient per control on 23--71 points.
+M2: synthetic control in $\Delta_{12}$ space, $\alpha+\sum_c w_c\Delta_{12}\log(1+y_{c,t})$ with $w_c\ge0$, $\sum w_c=1$; intervals by moving-block bootstrap with refitted weights.
+Random forest (RF, comparator): the M1 map from control $\Delta_{12}$ series to the treated $\Delta_{12}$ series, with 500 trees and minimum leaf size 3, fixed in advance, five seeds.
+Levels are rebuilt as $\log\hat y_t=\log y_{t-12}+\widehat{\Delta}_{12,t}$, using the counterfactual for $t-12$ once $t-12\ge d$, so that the policy never leaks into its own counterfactual.
+
+\textbf{Protocol.} ARMA orders were chosen by AIC on training data. On validation, a model is adopted if it covers $\ge$11 of 12 months, has $|$bias$|\le10\%$, and has the narrowest interval (rule B). For U\_P5, rule B picked M2, but its low bias ($-4.7\%$) came from one month with a $+92\%$ error offsetting the rest; M1-B had lower MAPE (16.0\% vs.\ 21.4\%) and maximum error (31\% vs.\ 92\%) and was adopted, on validation evidence only. The adopted structures, simulation counts and effect definitions were committed before the test months were opened, and S5 rules before S5 ran; the git history in the supplement records the order. After the first run, M1 simulations turned out not to be seeded (statsmodels 0.15 ignores the global seed); the fixed rerun changed detection limits by 0.1--5.5 points and one verdict (Section~\ref{sec:results}).
+
+\textbf{Windows.} The minimum window is three months, because one-month limits are too wide ($\pm$25--59\%) to act on. Seasonality inside a window is handled by $\Delta_{12}$: each month is compared with its own month a year earlier. Other policies starting inside a window are listed with each result; P1--P3b form one bundle and P1 alone is judged only in its first three months.
+
+\textbf{Robustness and final verdict.} In-time placebo: the whole procedure is repeated at every fake start date with $\ge24$ training months and a window ending before the real date, excluding windows that contain a real policy of the sector. In-space placebo: each control is treated as if it received the policy. Leave-one-out: each control is dropped in turn. A unit is ``effect'' only if (C1) the effect is outside the detection limit, (C2) it ranks above the in-time placebos at $p\le0.10$ with $\ge9$ placebos (ranks of the effect divided by its simulated standard deviation), (C3) every leave-one-out variant agrees and (C4) no pseudo-treated control shows a larger standardized effect; ``not detected'' if C1 fails; otherwise ``undecided''.
+
+\section{Results}\label{sec:results}
+\textbf{Validation.} Table~\ref{tab:val} shows the pre-policy year. The models without controls fail: M0 over-predicts transport by 17--50\% because it extends the growth trend. For transport, the baseline rules miss by 18--31\% before P1 (the growth continued) but are as accurate as the adopted model before P4 and P5. Point accuracy over one year is therefore not what separates the methods; calibration over many pre-policy dates is (Table~\ref{tab:methods}).
+
+\begin{table}[t]
+\caption{Validation (12 pre-policy months): MAPE / bias (\%), coverage of the 95\% interval}
+\label{tab:val}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & U\_P1 (bundle) & U\_P4 & U\_P5 \\
+\midrule
+M0 (no controls) & 17.2/+17.2, 7/12 & 49.5/+49.5, 1/12 & 39.6/+28.9, 11/12 \\
+M1-A & \textbf{10.4/+7.6, 12/12} & 35.5/+35.5, 2/12 & 20.5/$-$12.8, 12/12 \\
+M1-B & -- & 31.7/+31.6, 3/12 & \textbf{16.0/$-$9.4, 12/12} \\
+M2 & 81.3/+79.6, 6/12 & \textbf{11.3/+6.6, 12/12} & 21.4/$-$4.7, 12/12 \\
+RF (5 seeds) & 20.9/+20.5 & 23.6/+23.1 & 16.5/$-$8.6 \\
+Baseline mean-3 & 19.8/$-$18.4 & 9.1/+2.2 & 14.8/+7.0 \\
+Last month & 20.8/$-$19.7 & 10.7/+6.8 & 13.7/$-$4.8 \\
+Same month last yr & 30.9/$-$30.9 & 10.0/$-$9.7 & 16.5/+4.6 \\
+\bottomrule
+\multicolumn{4}{@{}p{8.3cm}@{}}{\scriptsize Bold: adopted. U\_P1 bundle had no set-B control. Rules and RF have no interval. RF seed s.d.\ $\le$0.6 points.}
+\end{tabular}
+\end{table}
+
+\textbf{Effects and verdicts.} Table~\ref{tab:effects} gives the effects. P5 is detected in all windows and passes C2--C4: the 12-month effect $+45.5\%$ lies outside its limit ($-15.1/+28.6\%$), above 48 placebo dates ($p=0.020$), within $+40.3$ to $+51.8\%$ when any control is dropped, and no pseudo-treated control is detected. The excess is concentrated in 2023-02 to 2023-05 (Fig.~\ref{fig:p5}): three-month blocks give $+69\%$, $+67\%$, then $+38\%$ and $+12\%$ (not detected).
+
+\begin{table}[t]
+\caption{Effects from the first fully exposed month; final verdicts}
+\label{tab:effects}
+\centering\footnotesize
+\begin{tabular}{@{}lcrcccl@{}}
+\toprule
+Unit & $W$ & $E_W$ (\%) & Limit (\%) & $p$ & LOO & Verdict \\
+\midrule
+U\_P5 & 3 & +69.4 & $-$29.7/+46.9 & .017 & 4/4 & effect (+) \\
+ & 6 & +68.2 & $-$22.7/+38.4 & .018 & 4/4 & effect (+) \\
+ & 12 & +45.5 & $-$15.1/+28.6 & .020 & 4/4 & effect (+) \\
+U\_P1 bundle & 3 & $-$15.7 & $-$15.5/+18.1 & .100 & 1/4 & undecided \\
+ & 6 & $-$16.2 & $-$14.9/+18.8 & (N=6) & 2/4 & undecided \\
+ & 12 & $-$16.8 & $-$14.8/+20.0 & (N=0) & 2/4 & undecided \\
+U\_P1 & 3 & $-$15.7 & $-$15.3/+18.6 & .100 & 1/4 & undecided \\
+U\_P4 & 3 & $-$23.2 & $-$18.9/+51.0 & .304 & 3/5 & undecided \\
+ & 6 & $-$18.1 & $-$15.2/+32.8 & .467 & 3/5 & undecided \\
+ & 12 & $-$0.4 & $-$11.5/+24.4 & -- & -- & not detected \\
+\bottomrule
+\multicolumn{7}{@{}p{8.3cm}@{}}{\scriptsize $p$: in-time placebo (C2). LOO: variants detected in the same direction. U\_P5 12 months: 77,770 actual vs.\ 53,459 counterfactual reports.}
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{\figdir/fig2_p5_counterfactual.pdf}
+\caption{Street maintenance around P5: actual reports, the M1-B counterfactual with its 95\% interval, and the fixed baseline (mean of the three pre-policy months).}
+\label{fig:p5}
+\end{figure}
+
+The transport units are ``detected'' by C1 alone but fail the checks. For P1, the model produces negative effects without any policy: all six 6-month placebos are negative (median $-10.2\%$), so the decline is the growth extrapolation seen in M0. Dropping any of three controls removes the detection, and the controls themselves move more than transport at the same date (parks $+87\%$, environment $-63\%$ in 3 months). For P4, 27\% (3 months) and 43\% (6 months) of placebo windows are falsely detected, and the real effect sits inside the placebo distribution ($p=0.30$); its first months also overlap the third COVID-19 wave.
+
+\textbf{Comparison with the baseline and RF.} Table~\ref{tab:methods} and Fig.~\ref{fig:methods} apply the same placebo dates to all methods; because rules and RF have no interval, $p$ here ranks $\lvert\log(1+E_W)\rvert$ directly. For P5 over 12 months, the fixed baseline puts 95\% of placebo effects between $-23.9\%$ and $+54.3\%$, so the real $+35.4\%$ is ordinary ($p=0.12$); with the adopted model, RF and same-month-last-year the placebos are narrower and the real effect is extreme ($p\le0.04$), with estimates of $+37$ to $+48\%$. For P1 the methods disagree even in sign ($-17\%$ to $+28\%$ over 12 months), which confirms that the transport counterfactual is not identified.
+
+\begin{table}[t]
+\caption{Same placebo dates for all methods: real effect, mean $|$placebo effect$|$, 95\% placebo range, empirical $p$}
+\label{tab:methods}
+\centering\footnotesize
+\begin{tabular}{@{}llrrcc@{}}
+\toprule
+Unit, $W$ & Method & $E_W$ & $|$pl.$|$ & Placebo range & $p$ \\
+\midrule
+U\_P5, 12 & M1-B & +45.5 & 11.5 & $-$23.0/+23.2 & .041 \\
+ & Baseline mean-3 & +35.4 & 16.3 & $-$23.9/+54.3 & .122 \\
+ & Same month last yr & +48.1 & 9.6 & $-$14.2/+18.9 & .020 \\
+ & RF & +37.3 & 6.8 & $-$17.5/+14.1 & .020 \\
+U\_P4, 3 & M2 & $-$23.2 & 18.2 & $-$45.9/+20.4 & .348 \\
+ & Baseline mean-3 & $-$10.7 & 11.4 & $-$13.2/+28.9 & .391 \\
+ & RF & $-$21.1 & 13.5 & $-$21.4/$-$1.2 & .130 \\
+U\_P1 b., 3 & M1-A & $-$15.7 & 6.3 & $-$12.9/+2.2 & .100 \\
+ & Baseline mean-3 & $-$10.5 & 11.5 & +2.0/+25.4 & .400 \\
+ & RF & $-$19.6 & 12.5 & $-$17.6/$-$4.6 & .100 \\
+\bottomrule
+\multicolumn{6}{@{}p{8.3cm}@{}}{\scriptsize N placebos: 48 (U\_P5), 22 (U\_P4), 9 (U\_P1). RF effect over 5 seeds: +36.2 to +38.1 (U\_P5, 12).}
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{\figdir/fig3_placebo_methods.pdf}
+\caption{Placebo effects (grey; one point per fake start date, pre-policy data only) and the real effect (red) for four counterfactual methods. Only for P5 is the real effect outside the placebo cloud for the control-based methods.}
+\label{fig:methods}
+\end{figure*}
+
+\textbf{Variability.} Over 20 simulation seeds, the U\_P5 limits move by up to 6.5 points and the effect is detected under every seed; the P1-bundle 6-month result is detected under only 10 of 20 seeds, another sign that it is borderline. Over five seeds, RF effects vary by at most 5.2 points (3 months) and 1.9 points (12 months). Across placebo dates, the false detection rate of M1-B is 2--5\%, close to the nominal 5\%.
+
+\section{Evaluation for the Beneficiary}\label{sec:benefit}
+\textbf{What the planner does.} Three months after a policy starts, the planner computes the effect for the first full quarter. If it passes C1--C4, hours for the sector are raised in proportion to the excess share for the next quarter and the check is repeated at 6 and 12 months; otherwise the routine plan stays.
+
+\textbf{How much better than the baseline.} For P5, the model detects the increase by the end of 2023-03 ($+69.4\%$, $p=0.017$) and shows it fading after mid-2023, so the right response is a temporary shift for about two quarters, not a permanent one. In hours, replacing street maintenance by its counterfactual changes the 12-sector mix by MR 0.067 in 2023-03 (share 12.4\% instead of 5.7\%) and by 0.033 on average in 2023-01 to 06: the policy alone moved as many hours as a typical month's error of the planners' rule (MR 0.039 in 2019--2024). The excess was 17,525 reports in six months and 24,311 in twelve. With the fixed baseline, the same planner sees placebo deviations of $\pm$16\% on average and cannot tell P5 from noise at 12 months; a rule ``react to any 30\% deviation over a year'' fires in 12\% of policy-free windows with the baseline and 2\% with M1-B.
+
+\textbf{Where the model fails and what it costs.} It fails for transport policies before 2021: their pre-policy history is 35--58 months of growth, so any counterfactual is an extrapolation, and the placebo checks flag it. Acting on the P1 or P4 ``decreases'' would have moved hours away from the largest sector on a false alarm, the costliest error because transport carries three quarters of the volume. It also cannot judge policies that coincide with a citywide shock (P6) or a booking change, and with 4--13 test months the 80\%-power effect is large (roughly $-24/+32\%$ for P4 over 12 months), so smaller effects pass unnoticed.
+
+\section{Limitations and Conclusion}\label{sec:limits}
+App reports are a proxy for call topics (Review~3); the effect on calls may differ, and the sector of a policy is our mapping, not an official one. ``Other'' was excluded rather than modelled, so policies that move reports into ``Other'' are invisible. The policy dates come from press releases, and COVID-19 overlaps P4. Some choices were made after earlier results were seen: the U\_P5 model override (on validation evidence), S5 rules (after S4), and the RF and baseline comparison (after the test was opened, with fixed hyperparameters and no selection). Only one of four units gave a verdict, so the evidence on P5 should be read as one well-supported case, not a general model performance.
+
+Keeping the proposal's target and data, we turned a monthly count forecast into a policy check for the 120 Dasan Call planners. It confirms that permit-free party banners raised street-maintenance reports by about 45\% for a year, mostly in its first two quarters, which the planners' rule cannot detect, and it shows that the transport-reporting reforms of 2018--2020 cannot be judged from these data.
+
+\section*{Generative AI Disclosure}
+Claude (Anthropic; Sonnet 5.5 in Stages 1--2, Opus 5.5 in this stage) was used to propose and code the pipeline (registry, control diagnostics, models, placebo tests), to run it in a shared git repository with a step-by-step approval by the author, and to draft this paper. Prompts included (translated): ``Design a policy-effect model in which the policy is not in the training data and held-out test months verify the effect; keep the controls uncontaminated and account for changes in the aggregation method'', ``Is an effect of 46\% that stays inside a 47\% limit an effect? How was the limit set, and can it be reduced?'', and ``Is M1-B the model that succeeded in predicting the policy?''. These questions changed the work: the minimum window was raised from one to three months, the terminology (detection limit, non-detection range) was unified, and the in-time placebo was added to test whether a model produces effects without a policy, which revealed the transport over-extrapolation. Every number is printed by the scripts in the supplement; the bibliographic details and DOIs of the references were checked against publisher or index records found by web search.
+
+\begin{thebibliography}{99}
+\bibitem{bernal2017} J. L. Bernal, S. Cummins, and A. Gasparrini, ``Interrupted time series regression for the evaluation of public health interventions: a tutorial,'' \emph{Int. J. Epidemiol.}, vol. 46, no. 1, pp. 348--355, 2017. doi: 10.1093/ije/dyw098.
+\bibitem{abadie2010} A. Abadie, A. Diamond, and J. Hainmueller, ``Synthetic control methods for comparative case studies: Estimating the effect of California's tobacco control program,'' \emph{J. Amer. Statist. Assoc.}, vol. 105, no. 490, pp. 493--505, 2010. doi: 10.1198/jasa.2009.ap08746.
+\bibitem{abadie2015} A. Abadie, A. Diamond, and J. Hainmueller, ``Comparative politics and the synthetic control method,'' \emph{Amer. J. Polit. Sci.}, vol. 59, no. 2, pp. 495--510, 2015. doi: 10.1111/ajps.12116.
+\bibitem{abadie2021} A. Abadie, ``Using synthetic controls: Feasibility, data requirements, and methodological aspects,'' \emph{J. Econ. Lit.}, vol. 59, no. 2, pp. 391--425, 2021. doi: 10.1257/jel.20191450.
+\bibitem{brodersen2015} K. H. Brodersen, F. Gallusser, J. Koehler, N. Remy, and S. L. Scott, ``Inferring causal impact using Bayesian structural time-series models,'' \emph{Ann. Appl. Stat.}, vol. 9, no. 1, pp. 247--274, 2015. doi: 10.1214/14-AOAS788.
+\bibitem{ibrahim2016} R. Ibrahim, H. Ye, P. L'Ecuyer, and H. Shen, ``Modeling and forecasting call center arrivals: A literature survey and a case study,'' \emph{Int. J. Forecasting}, vol. 32, no. 3, pp. 865--874, 2016. doi: 10.1016/j.ijforecast.2015.11.012.
+\bibitem{cheng2022} S. Cheng, S. Ganapati, G. Narasimhan, and F. B. Yusuf, ``A machine learning-based analysis of 311 requests in the Miami-Dade County,'' \emph{Growth and Change}, vol. 53, no. 4, pp. 1627--1645, 2022. doi: 10.1111/grow.12578.
+\bibitem{granger1974} C. W. J. Granger and P. Newbold, ``Spurious regressions in econometrics,'' \emph{J. Econometrics}, vol. 2, no. 2, pp. 111--120, 1974. doi: 10.1016/0304-4076(74)90034-7.
+\bibitem{kunsch1989} H. R. K\"unsch, ``The jackknife and the bootstrap for general stationary observations,'' \emph{Ann. Statist.}, vol. 17, no. 3, pp. 1217--1241, 1989. doi: 10.1214/aos/1176347265.
+\bibitem{breiman2001} L. Breiman, ``Random forests,'' \emph{Mach. Learn.}, vol. 45, pp. 5--32, 2001. doi: 10.1023/A:1010933404324.
+\bibitem{bergmeir2012} C. Bergmeir and J. M. Ben\'itez, ``On the use of cross-validation for time series predictor evaluation,'' \emph{Inf. Sci.}, vol. 191, pp. 192--213, 2012. doi: 10.1016/j.ins.2011.12.028.
+\bibitem{bh1995} Y. Benjamini and Y. Hochberg, ``Controlling the false discovery rate: A practical and powerful approach to multiple testing,'' \emph{J. Roy. Statist. Soc. B}, vol. 57, no. 1, pp. 289--300, 1995. doi: 10.1111/j.2517-6161.1995.tb02031.x.
+\bibitem{hyndman2021} R. J. Hyndman and G. Athanasopoulos, \emph{Forecasting: Principles and Practice}, 3rd ed. OTexts, 2021. [Online]. Available: https://otexts.com/fpp3/
+\bibitem{oa12051} Seoul Open Data Plaza, ``서울시 스마트 불편신고 분야별 신고 현황,'' OA-12051. [Online]. Available: https://data.seoul.go.kr/dataList/OA-12051/S/1/datasetView.do
+\bibitem{oa12052} Seoul Open Data Plaza, ``서울시 년도별/월별 불편신고건수 정보,'' OA-12052. [Online]. Available: https://data.seoul.go.kr/dataList/OA-12052/S/1/datasetView.do
+\bibitem{p1src} Seoul Metropolitan Government, press releases on citizen traffic reporting (P1, P3a, P3b). [Online]. Available: https://news.seoul.go.kr/traffic/archives/36717 and https://news.seoul.go.kr/traffic/archives/502328
+\bibitem{p4src} Seoul Metropolitan Government, press release on the simplified parking-report procedure (P4). [Online]. Available: https://news.seoul.go.kr/gov/?p=516555
+\bibitem{p5law} Korea Ministry of Government Legislation, ``옥외광고물 등의 관리와 옥외광고산업 진흥에 관한 법률'' (Outdoor Advertisement Act), art.~8, amendment in force 2022-12-11. [Online]. Available: https://www.law.go.kr
+\bibitem{p6src} Seoul Media Hub, personal-mobility reporting menu in the Smart Report app (P6). [Online]. Available: https://mediahub.seoul.go.kr/archives/2015136
+\end{thebibliography}
+
+\end{document}

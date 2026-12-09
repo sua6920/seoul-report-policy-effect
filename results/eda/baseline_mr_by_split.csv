@@ -1,0 +1,4 @@
+﻿split,months,last month,same month last year,mean of last 3 months
+train 2019-2024,72,0.0353,0.0676,0.0392
+val 2025,12,0.0973,0.1122,0.097
+test 2026-01..07,7,0.0269,0.0604,0.0504

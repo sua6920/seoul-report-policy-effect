@@ -1,0 +1,37 @@
+﻿unit,method,seed,MAPE_pct,bias_pct
+U_P1+P2+P3a+P3b,mean3 (baseline),0,19.8,-18.4
+U_P1+P2+P3a+P3b,last month,0,20.8,-19.7
+U_P1+P2+P3a+P3b,seasonal naive,0,30.9,-30.9
+U_P1+P2+P3a+P3b,RF,0,20.7,20.3
+U_P1+P2+P3a+P3b,RF,1,21.9,21.4
+U_P1+P2+P3a+P3b,RF,2,20.7,20.3
+U_P1+P2+P3a+P3b,RF,3,20.3,20.1
+U_P1+P2+P3a+P3b,RF,4,20.7,20.3
+U_P1,mean3 (baseline),0,19.8,-18.4
+U_P1,last month,0,20.8,-19.7
+U_P1,seasonal naive,0,30.9,-30.9
+U_P1,RF,0,20.7,20.3
+U_P1,RF,1,21.9,21.4
+U_P1,RF,2,20.7,20.3
+U_P1,RF,3,20.3,20.1
+U_P1,RF,4,20.7,20.3
+U_P4,mean3 (baseline),0,9.1,2.2
+U_P4,last month,0,10.7,6.8
+U_P4,seasonal naive,0,10.0,-9.7
+U_P4,RF,0,23.7,23.2
+U_P4,RF,1,23.6,23.0
+U_P4,RF,2,23.5,23.0
+U_P4,RF,3,23.4,22.9
+U_P4,RF,4,24.0,23.5
+U_P5,mean3 (baseline),0,14.8,7.0
+U_P5,last month,0,13.7,-4.8
+U_P5,seasonal naive,0,16.5,4.6
+U_P5,RF,0,16.8,-8.6
+U_P5,RF,1,16.2,-8.1
+U_P5,RF,2,16.4,-8.6
+U_P5,RF,3,16.5,-8.7
+U_P5,RF,4,16.7,-9.0
+U_P1+P2+P3a+P3b,M1-A (adopted),0,10.4,7.6
+U_P1,M1-A (adopted),0,10.4,7.6
+U_P4,M2 (adopted),0,11.3,6.6
+U_P5,M1-B (adopted),0,16.0,-9.4

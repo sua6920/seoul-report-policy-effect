@@ -51,9 +51,17 @@
 - 요청: U_P4 효과 그림도 S4.md에 추가 → 반영(S4.md 5절)
 - 요청: S5 진행 → S5_plan.md(시간·공간 placebo, 하나씩 빼기, 최종 판정 C1~C4)를 실행 전에 커밋(`bfe1194`)
 - **버그 수정:** statsmodels 0.15 `simulate`가 `np.random.seed`를 무시해 M1 시뮬레이션이 재현되지 않음 → `rng=default_rng(20261210)`으로 수정, S4 재실행
-  - 효과 추정치 불변. M1 검출 한계·95% 구간 0.1~2.7%p 변동. 판정 변경: U_P1 묶음 6개월 검출 안 됨 → 감소. S4.md 수치 갱신
+  - 효과 추정치 불변. M1 검출 한계·95% 구간 0.1~5.5%p (3개월 블록 포함; 누적 창은 0.1~2.7%p) 변동. 판정 변경: U_P1 묶음 6개월 검출 안 됨 → 감소. S4.md 수치 갱신
   - seed 20개 Monte Carlo 변동 확인(src/mc_seed_check.py): U_P1 묶음 6개월은 검출 비율 50%
 - S5 실행: src/build_s5.py, results/s5/, docs/steps/S5.md
   - U_P5: 3/6/12개월 모두 효과 있음(증가). 시간 placebo p 0.017~0.020, 거짓 검출률 2~5%, 하나씩 빼기 전부 증가(12개월 +40.3~+51.8%), 공간 placebo 오염 없음
   - U_P1 묶음·U_P1: 판단 불가. 시간 placebo 중앙값 −5.2%(3개월), −10.2%(6개월, 6/6 음수) → 성장 과대 외삽 확인. 대조 분야 자체가 이 시기에 +87~152% / −63~−88% 변동
   - U_P4: 3·6개월 판단 불가(placebo p 0.30·0.47, 거짓 검출률 27·43%), 12개월 검출 안 됨
+- 수치 정정: seed 정정 후 검출 한계 변동 폭은 누적 창 0.1~2.7%p, 3개월 블록 포함 0.1~5.5%p (S4.md, 이 문서)
+- 요청: final paper(6쪽) + revised proposal 작성, 교수 피드백·peer review 반영, 저장소 전체 zip → 반영
+  - 교수 피드백: 비교 기준을 2025 검증 최선 규칙(최근 3개월 평균, MR 0.0970)으로 고정 → src/eda_recap.py로 재현, src/build_s6.py에서 모든 단위의 고정 baseline으로 사용
+  - MR 정의식·12개 분야 목록 본문 수록, README·LaTeX 소스 포함
+  - peer review: 12개 분야 전체 그림(Fig. 1), Random Forest 비교(사전 고정 하이퍼파라미터, seed 5개), 대리 지표 한계·기타 재분류 논의
+  - src/build_s6.py, results/s6/, docs/steps/S6.md: baseline·RF를 같은 분할·같은 가짜 시행일에서 비교, U_P5 효과의 MR 환산 (테스트 개방 후 추가한 비교, 판정 변경 없음)
+  - src/eda_recap.py, src/explore_leadlag.py(탐색 단계 스크립트 이관), src/make_paper_figures.py, paper/(final.tex, proposal_rev.tex, figures)
+  - README 영문 재작성(재현 순서, 버전, 데이터 출처), requirements 버전 고정
