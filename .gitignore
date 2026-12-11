@@ -8,3 +8,4 @@ paper/*.aux
 paper/*.log
 paper/*.out
 __pycache__/
+paper/_docx_build/

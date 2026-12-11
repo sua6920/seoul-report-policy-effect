@@ -45,6 +45,6 @@ OA-12051 (서울시 스마트 불편신고 분야별 신고 현황, SmartUncomfS
 
 \newpage
 {Generative AI Disclosure}
-Claude (Anthropic; Sonnet 5.5 for the original proposal, Opus 5.5 for this revision) was used to list alternative purposes for the same data, to check which Seoul policies fall inside the data period, and to design the split so that no policy enters its own training data. Prompt (translated): ``Design a policy-effect model in which the policy is not in the training data and held-out test months verify the effect; keep the controls uncontaminated and account for changes in the aggregation method.'' As a result, controls are restricted to sectors without events in the validation and test periods, and policies less than 12 months apart are evaluated as one bundle.
+Claude (Anthropic, Opus 5.5) was used to list alternative purposes for the same data, to check which Seoul policies fall inside the data period, and to design the split so that no policy enters its own training data. Prompt (translated): ``Design a policy-effect model in which the policy is not in the training data and held-out test months verify the effect; keep the controls uncontaminated and account for changes in the aggregation method.'' As a result, controls are restricted to sectors without events in the validation and test periods, and policies less than 12 months apart are evaluated as one bundle.
 
 \end{document}

@@ -10,6 +10,7 @@ city department that owns the regulation can report it as an effect of the polic
 
 - Final paper: `paper/final.pdf` (LaTeX source `paper/final.tex`, figures `paper/figures/`)
 - Revised proposal: `paper/proposal_rev.pdf` (source `paper/proposal_rev.tex`)
+- Word versions: `paper/final.docx`, `paper/proposal_rev.docx` (built from the LaTeX sources by `paper/make_docx.py`)
 - Step-by-step records (Korean): `docs/steps/S1.md` … `S5.md`, rules fixed before running: `S4_plan.md`, `S5_plan.md`
 - Change log (user request → change, Korean): `CHANGELOG.md`
 - The git history (`.git`, included in the zip) shows that each pre-registration commit precedes the run it governs
@@ -60,6 +61,7 @@ Run from the repository root, in this order (each script writes to `results/<ste
 | 9 | `python src/build_s6.py` | `results/s6/` baselines and random forest on the same splits and placebo dates | Tables IV, VI, Fig. 3, Sec. VII |
 | 10 | `python src/make_paper_figures.py` | `paper/figures/*.pdf` | Figs. 1–3 |
 | 11 | `cd paper && pdflatex final.tex && pdflatex final.tex` (same for `proposal_rev.tex`) | PDFs | – |
+| 12 | `cd paper && python make_docx.py` (needs pandoc ≥ 3.1 and poppler `pdftoppm`) | DOCX | – |
 
 Leakage guards: each unit cuts data at the end of validation in S3 (assert), masks the treated sector after the policy month in
 S4–S6 (assert), and placebo runs use only months before the real policy date (assert). Random seeds: S3 `20261209`,

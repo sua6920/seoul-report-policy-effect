@@ -68,3 +68,6 @@
 - 요청: 수혜자를 서울시 정책 소관 부서로 변경(안 a), final 결과와 관련 없는 내용(상담 시간·ARS·콜센터 연결, MR의 상담 시간 환산, 선후행 탐색, 재현 안 되는 Stage 2 세부 전처리 수치, 콜센터·311 참고문헌) 제거 → 반영
   - Stage 2와의 연결은 "같은 전처리 데이터를 쓰고 목적만 바꾼 이유"와 교수 피드백 요구(MR 정의식, baseline 고정)만 유지
   - src/build_s6.py에서 MR 환산 제거, src/explore_leadlag.py·results/eda/leadlag.txt 삭제, docs/steps/S6.md·README 갱신, proposal 재작성
+- 요청: 루브릭 재확인, supp zip에 git 전체 포함 확인, AI disclosure에서 Sonnet 언급 제거 및 주제 전환 과정·S1~S5 토의 과정 상세 기록, 단계 명칭(Stage 1/2, S1~S6) 사전 정의, docx 내보내기 → 반영
+  - final.tex: Stage 1(proposal)·Stage 2(EDA paper) 첫 언급에서 정의 후 "the EDA paper"로 통일, S1~S6을 Method의 Protocol에서 정의, 표 IV 주석의 미정의 용어(set-B) 수정
+  - paper/make_docx.py: LaTeX → DOCX (인용 번호·그림/표 번호·참고문헌을 PDF와 같은 번호로 변환)
