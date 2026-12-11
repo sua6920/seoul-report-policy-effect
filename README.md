@@ -60,8 +60,9 @@ Run from the repository root, in this order (each script writes to `results/<ste
 | 8 | `python src/eda_recap.py` | `results/eda/` Stage-2 baseline MR by split (fixes the baseline rule), 12-sector list | Sec. I, Table I, II |
 | 9 | `python src/build_s6.py` | `results/s6/` baselines and random forest on the same splits and placebo dates | Tables IV, VI, Fig. 3, Sec. VII |
 | 10 | `python src/make_paper_figures.py` | `paper/figures/*.pdf` | Figs. 1–3 |
-| 11 | `cd paper && pdflatex final.tex && pdflatex final.tex` (same for `proposal_rev.tex`) | PDFs | – |
-| 12 | `cd paper && python make_docx.py` (needs pandoc ≥ 3.1 and poppler `pdftoppm`) | DOCX | – |
+| 11 | `python src/paper_numbers.py > results/paper_numbers.txt` | derived numbers quoted in the text that are not a cell of a result CSV (needs the git history for the seed-fix comparison) | Secs. I, III–V, VII |
+| 12 | `cd paper && pdflatex final.tex && pdflatex final.tex` (same for `proposal_rev.tex`) | PDFs | – |
+| 13 | `cd paper && python make_docx.py` (needs pandoc ≥ 3.1 and poppler `pdftoppm`) | DOCX | – |
 
 Leakage guards: each unit cuts data at the end of validation in S3 (assert), masks the treated sector after the policy month in
 S4–S6 (assert), and placebo runs use only months before the real policy date (assert). Random seeds: S3 `20261209`,

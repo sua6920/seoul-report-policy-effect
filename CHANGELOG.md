@@ -71,3 +71,6 @@
 - 요청: 루브릭 재확인, supp zip에 git 전체 포함 확인, AI disclosure에서 Sonnet 언급 제거 및 주제 전환 과정·S1~S5 토의 과정 상세 기록, 단계 명칭(Stage 1/2, S1~S6) 사전 정의, docx 내보내기 → 반영
   - final.tex: Stage 1(proposal)·Stage 2(EDA paper) 첫 언급에서 정의 후 "the EDA paper"로 통일, S1~S6을 Method의 Protocol에서 정의, 표 IV 주석의 미정의 용어(set-B) 수정
   - paper/make_docx.py: LaTeX → DOCX (인용 번호·그림/표 번호·참고문헌을 PDF와 같은 번호로 변환)
+- 요청: 최신 루브릭 기준 final pdf·suppl 재확인, 제출 형식으로 전달 → 반영
+  - src/paper_numbers.py 추가: 결과 CSV 칸에 없는 본문 수치(교통 연간 총계, 급증 배수, 총계 감소 폭, 허위 상관 쌍 수, 1개월 구간 폭, seed 정정 폭, 초과 신고, 30% 규칙 오경보율, 80% 검출 효과 등)를 계산해 results/paper_numbers.txt로 출력
+  - 대조 중 발견한 본문 오류 정정: 경제/산업 평균 비중 0.006% → 0.002%, 1개월 구간 폭 ±25–59% → ±25–62%, 총계 감소 −21~−32%는 2025-04(가로정비 급증 달)를 제외한 범위임을 명시, seed 정정 폭 "0.1–5.5" → "최대 5.5"

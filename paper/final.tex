@@ -98,7 +98,7 @@ Sector (Korean) & English & Share & Role \\
 소방안전 & Fire safety & 0.0\% & excluded$^b$ \\
 경제/산업 & Economy and industry & 0.0\% & excluded$^b$ \\
 \bottomrule
-\multicolumn{4}{@{}p{8.3cm}@{}}{\scriptsize $^a$Booked in the total--12-sector gap for 25 months. $^b$Near empty (fire safety: none after 2022-09; economy: mean share 0.006\%). Street maintenance is a control for the transport units.}
+\multicolumn{4}{@{}p{8.3cm}@{}}{\scriptsize $^a$Booked in the total--12-sector gap for 25 months. $^b$Near empty (fire safety: none after 2022-09; economy: mean share 0.002\%). Street maintenance is a control for the transport units.}
 \end{tabular}
 \end{table}
 
@@ -136,7 +136,7 @@ U\_P5 & 16-01--21-11 / 12 & 22-12--23-12 (13) & parks, health, flood, cleaning; 
 
 \textbf{Raw correlations between sectors are mostly spurious.} For the 30 treated--control pairs, the median correlation of log counts exceeds the prewhitened correlation of $\Delta_{12}$ series by 0.43, and only 9 pairs share shocks ($p<0.10$ after prewhitening). For example, housing and transport before P4 correlate at $+0.81$ in levels and $+0.13$ after prewhitening. This answers Review~2's question on the similarity of series: similarity in level comes from shared trend and season, not from shared shocks, so controls enter as $\Delta_{12}$ series, and the control set of model M1-B (Section~\ref{sec:method}) keeps only controls with a prewhitened correlation of $p<0.10$ and a stable sign.
 
-\textbf{Large moves are events.} Street maintenance has one-month pulses (3.0--4.6 times its median in 2024-10, 2025-04 and 2025-11) and swaps volume with housing in 2025-08, so both are excluded as controls from 2024-10. From 2024-12 the citywide total fell 21--32\% year on year while transport kept 70--76\% of it; this shock is common to all sectors and precedes P6, so P6 was dropped: every model over-predicted its validation year by 36--38\%.
+\textbf{Large moves are events.} Street maintenance has one-month pulses (3.0--4.6 times its median in 2024-10, 2025-04 and 2025-11) and swaps volume with housing in 2025-08, so both are excluded as controls from 2024-10. From 2024-12 to 2025-05, except the 2025-04 street-maintenance pulse, the citywide total fell 21--32\% year on year while transport kept 70--76\% of it; this shock is common to all sectors and precedes P6, so P6 was dropped: every model over-predicted its validation year by 36--38\%.
 
 \section{Method}\label{sec:method}
 \textbf{Metrics.} We use (a) on validation, MAPE, bias and 95\% interval coverage of the counterfactual over the 12 pre-policy months; (b) on test, the effect $E_W$ for $W$ = 3, 6 and 12 months from the first fully exposed month, with its \emph{detection limit}: the 2.5\% and 97.5\% quantiles of $S^*/S-1$, where $S$ is the counterfactual sum over $W$ and $S^*$ its simulated values; an effect outside the limit is ``detected''; (c) on placebo dates, the false detection rate.
@@ -150,9 +150,9 @@ M2: synthetic control in $\Delta_{12}$ space, $\alpha+\sum_c w_c\Delta_{12}\log(
 Random forest (RF, comparator): the M1 map from control $\Delta_{12}$ series to the treated $\Delta_{12}$ series, with 500 trees and minimum leaf size 3, fixed in advance, five seeds.
 Levels are rebuilt as $\log\hat y_t=\log y_{t-12}+\widehat{\Delta}_{12,t}$, using the counterfactual for $t-12$ once $t-12\ge d$, so that the policy never leaks into its own counterfactual.
 
-\textbf{Protocol.} The analysis ran in six recorded steps, each a commit in the supplementary repository: S1 policy registry and splits, S2 control diagnostics, S3 validation, S4 effect estimation, S5 robustness checks and verdicts, and S6 the baseline and RF comparison. ARMA orders were chosen by AIC on training data. On validation, a model is adopted if it covers $\ge$11 of 12 months, has $|$bias$|\le10\%$, and has the narrowest interval (rule B). For U\_P5, rule B picked M2, but its low bias ($-4.7\%$) came from one month with a $+92\%$ error offsetting the rest; M1-B had lower MAPE (16.0\% vs.\ 21.4\%) and maximum error (31\% vs.\ 92\%) and was adopted, on validation evidence only. The adopted structures, simulation counts and effect definitions were committed before the test months were opened, and the S5 rules before S5 ran; the git history in the supplement records the order. After the first run, M1 simulations turned out not to be seeded (statsmodels 0.15 ignores the global seed); the fixed rerun changed detection limits by 0.1--5.5 points and one verdict (Section~\ref{sec:results}).
+\textbf{Protocol.} The analysis ran in six recorded steps, each a commit in the supplementary repository: S1 policy registry and splits, S2 control diagnostics, S3 validation, S4 effect estimation, S5 robustness checks and verdicts, and S6 the baseline and RF comparison. ARMA orders were chosen by AIC on training data. On validation, a model is adopted if it covers $\ge$11 of 12 months, has $|$bias$|\le10\%$, and has the narrowest interval (rule B). For U\_P5, rule B picked M2, but its low bias ($-4.7\%$) came from one month with a $+92\%$ error offsetting the rest; M1-B had lower MAPE (16.0\% vs.\ 21.4\%) and maximum error (31\% vs.\ 92\%) and was adopted, on validation evidence only. The adopted structures, simulation counts and effect definitions were committed before the test months were opened, and the S5 rules before S5 ran; the git history in the supplement records the order. After the first run, M1 simulations turned out not to be seeded (statsmodels 0.15 ignores the global seed); the fixed rerun changed detection limits by up to 5.5 points and one verdict (Section~\ref{sec:results}).
 
-\textbf{Windows.} The minimum window is three months, because one-month limits are too wide ($\pm$25--59\%) to act on. Seasonality inside a window is handled by $\Delta_{12}$: each month is compared with its own month a year earlier. Other policies starting inside a window are listed with each result; P1--P3b form one bundle and P1 alone is judged only in its first three months.
+\textbf{Windows.} The minimum window is three months, because one-month limits are too wide ($\pm$25--62\%) to act on. Seasonality inside a window is handled by $\Delta_{12}$: each month is compared with its own month a year earlier. Other policies starting inside a window are listed with each result; P1--P3b form one bundle and P1 alone is judged only in its first three months.
 
 \textbf{Robustness and final verdict.} In-time placebo: the whole procedure is repeated at every fake start date with $\ge24$ training months and a window ending before the real date, excluding windows that contain a real policy of the sector. In-space placebo: each control is treated as if it received the policy. Leave-one-out: each control is dropped in turn. A unit is ``effect'' only if (C1) the effect is outside the detection limit, (C2) it ranks above the in-time placebos at $p\le0.10$ with $\ge9$ placebos (ranks of the effect divided by its simulated standard deviation), (C3) every leave-one-out variant agrees and (C4) no pseudo-treated control shows a larger standardized effect; ``not detected'' if C1 fails; otherwise ``undecided''.
 
@@ -235,7 +235,7 @@ U\_P1 bundle, 3 & M1-A & $-$15.7 & 6.3 & $-$12.9/+2.2 & .100 \\
  & Baseline mean-3 & $-$10.5 & 11.5 & +2.0/+25.4 & .400 \\
  & RF & $-$19.6 & 12.5 & $-$17.6/$-$4.6 & .100 \\
 \bottomrule
-\multicolumn{6}{@{}p{8.3cm}@{}}{\scriptsize N placebos: 48 (U\_P5), 22 (U\_P4), 9 (U\_P1). RF effect over 5 seeds: +36.2 to +38.1 (U\_P5, 12).}
+\multicolumn{6}{@{}p{8.3cm}@{}}{\scriptsize N placebos: 48 (U\_P5), 22 (U\_P4), 9 (U\_P1). RF effect over 5 seeds: +36.2 to +38.1 (U\_P5, 12). All methods and windows: results/s6/comparison.csv.}
 \end{tabular}
 \end{table}
 

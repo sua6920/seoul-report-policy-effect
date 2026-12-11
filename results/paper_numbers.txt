@@ -1,0 +1,23 @@
+[IV] transport yearly totals: {2016: 172753, 2017: 247288, 2018: 349535} growth 2017 +43%, 2018 +41%
+[III] months with Other < 1% of total (2019-01..2026-07): 25
+[III] fire safety last month with reports: 2022-09
+[III] economy mean share 2019-2024: 0.002%
+[IV] street maintenance 2024-10: 15109 = 3.0 x median of previous 12 months
+[IV] street maintenance 2025-04: 21657 = 4.6 x median of previous 12 months
+[IV] street maintenance 2025-11: 15023 = 3.2 x median of previous 12 months
+[IV] 2025-07: housing 217, street maintenance 4648
+[IV] 2025-08: housing 7859, street maintenance 600
+[IV] total YoY 2024-12..2025-05 except 2025-04: -32% .. -21%; transport share of total 70.3..75.9%
+[IV] treated-control pairs: 30, median spurious gap 0.43, pairs with prewhitened p<0.10: 9
+[IV] U_P4 housing vs transport: raw r +0.81, prewhitened r +0.13
+[V] one-month 95% interval half-width of adopted models: 25..62%
+[V] seed fix: detection-limit change 0.0..5.5 points; verdicts changed: U_P1+P2+P3a+P3b 2018-12~2019-05 검출 안 됨->감소 효과
+[VII] U_P5 3 months: actual 19604 - counterfactual 11575 = 8029 excess reports
+[VII] U_P5 6 months: actual 43208 - counterfactual 25683 = 17525 excess reports
+[VII] U_P5 12 months: actual 77770 - counterfactual 53459 = 24311 excess reports
+[VII] U_P5 12-month placebos with |effect| > 30% (M1-B (adopted)): 2% of 48
+[VII] U_P5 12-month placebos with |effect| > 30% (mean3 (baseline)): 12% of 48
+[VII] U_P4 12-month 80%-power effect: -24% / +32% (log-sd 0.100)
+[VII] U_P1+P2+P3a+P3b pre-policy months (train+val): 35
+[VII] U_P4 pre-policy months (train+val): 58
+[I] last-month rule MR: 2025-04 0.211, 2025-08 0.146
